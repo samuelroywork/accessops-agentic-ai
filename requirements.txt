@@ -1,0 +1,14 @@
+# AccessOps — Phases 5-8 (LLM arms, guardrails, eval harness).
+# Phases 1-4 (config, registry, policy_search, tests) need only the stdlib.
+# Python 3.10+ is required by current Pydantic AI releases.
+#
+# Set OPENAI_API_KEY in the environment before running the LLM arms.
+# Model is configurable via ACCESSOPS_MODEL (default: openai:gpt-4o-mini).
+
+pydantic>=2.7
+pydantic-ai-slim[openai]>=2.13,<3  # agent + OpenAI judge provider
+streamlit>=1.43,<2  # optional local demo console
+
+# Optional: semantic policy retrieval. Without it, search_policies falls back to
+# the deterministic, dependency-free IDF backend (used by the unit tests).
+chromadb>=0.5

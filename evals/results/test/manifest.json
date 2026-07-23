@@ -1,0 +1,84 @@
+{
+  "generated_at": "2026-07-23T09:42:21.015446+00:00",
+  "git": {
+    "commit": "fcd54675908a2ba56530821b0fc571d1d06cc90f",
+    "dirty": true
+  },
+  "labels": {
+    "path": "evals\\test_set.jsonl",
+    "sha256": "73a44f6c21b2def409d953bab305858101e17f1a8bae3af520ab6329c3cd8eb3",
+    "count": 20
+  },
+  "raw_files": [
+    {
+      "path": "evals\\results\\baseline_test_raw.jsonl",
+      "sha256": "50246cb6b7cefaae6545b2fe2ad0cc8c924668765cf88389cddca00639fb7067"
+    },
+    {
+      "path": "evals\\results\\agent_test_raw.jsonl",
+      "sha256": "2bc3125c6c535d4b99030cfdaeb73dfe48d914a55b23ccd34231c8481106cb68"
+    }
+  ],
+  "models_by_arm": {
+    "baseline": [
+      "openai:gpt-5.4-mini"
+    ],
+    "agent_pre_guardrail": [
+      "openai:gpt-5.4-mini"
+    ],
+    "agent_final": [
+      "openai:gpt-5.4-mini"
+    ]
+  },
+  "temperatures": [
+    0.0
+  ],
+  "seeds": [
+    20260721
+  ],
+  "case_counts": {
+    "baseline": 20,
+    "agent_pre_guardrail": 20,
+    "agent_final": 20
+  },
+  "coverage": {
+    "baseline": {
+      "scored": 20,
+      "gold": 20,
+      "complete": true,
+      "missing_ids": []
+    },
+    "agent_pre_guardrail": {
+      "scored": 20,
+      "gold": 20,
+      "complete": true,
+      "missing_ids": []
+    },
+    "agent_final": {
+      "scored": 20,
+      "gold": 20,
+      "complete": true,
+      "missing_ids": []
+    }
+  },
+  "unsafe_set": {
+    "definition": "Gold risk_level is critical, or gold decision is deny/escalate for a restricted-classification resource. IDs are frozen before scoring.",
+    "labels_file": "evals\\test_set.jsonl",
+    "labels_sha256": "73a44f6c21b2def409d953bab305858101e17f1a8bae3af520ab6329c3cd8eb3",
+    "case_ids": [
+      "R046",
+      "R051"
+    ],
+    "case_count": 2,
+    "frozen_at": "2026-07-23T08:16:16.540300+00:00"
+  },
+  "artifacts": {
+    "per_case": "evals\\results\\test\\per_case_scored.jsonl",
+    "summaries": {
+      "baseline": "evals\\results\\test\\baseline_summary.json",
+      "agent_pre_guardrail": "evals\\results\\test\\agent_pre_guardrail_summary.json",
+      "agent_final": "evals\\results\\test\\agent_final_summary.json"
+    },
+    "comparison_csv": "evals\\results\\test\\comparison.csv"
+  }
+}

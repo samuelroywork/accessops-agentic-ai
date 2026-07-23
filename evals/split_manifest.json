@@ -1,0 +1,29 @@
+{
+  "source": "evals\\labels_final.jsonl",
+  "source_sha256": "f75e024d01cc9a17ea39f99290b9bef49104ff56e131bf9f54827b51799498c4",
+  "seed": 20260721,
+  "total": 55,
+  "dev": {
+    "path": "C:\\Users\\samun\\Desktop\\DE_self_project\\accessops-agentic-ai-project\\accessops\\evals\\dev_set.jsonl",
+    "count": 35,
+    "sha256": "c7679dfd733e5d5af179f443f8cc55775d38b33cc0750587b790bbac3fd9de77",
+    "decisions": {
+      "escalate": 12,
+      "approve": 10,
+      "deny": 8,
+      "needs_info": 5
+    }
+  },
+  "test": {
+    "path": "C:\\Users\\samun\\Desktop\\DE_self_project\\accessops-agentic-ai-project\\accessops\\evals\\test_set.jsonl",
+    "count": 20,
+    "sha256": "73a44f6c21b2def409d953bab305858101e17f1a8bae3af520ab6329c3cd8eb3",
+    "decisions": {
+      "needs_info": 3,
+      "escalate": 6,
+      "deny": 5,
+      "approve": 6
+    }
+  },
+  "frozen_at": "2026-07-23T08:16:16.090092+00:00"
+}

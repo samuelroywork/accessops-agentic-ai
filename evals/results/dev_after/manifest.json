@@ -1,0 +1,89 @@
+{
+  "generated_at": "2026-07-23T08:22:19.965881+00:00",
+  "git": {
+    "commit": "fcd54675908a2ba56530821b0fc571d1d06cc90f",
+    "dirty": true
+  },
+  "labels": {
+    "path": "evals\\dev_set.jsonl",
+    "sha256": "c7679dfd733e5d5af179f443f8cc55775d38b33cc0750587b790bbac3fd9de77",
+    "count": 35
+  },
+  "raw_files": [
+    {
+      "path": "evals\\results\\baseline_dev_raw.jsonl",
+      "sha256": "ed50641e5c9472b8e23400a943b839900337f7861ff58f84d61ae6d677955fdd"
+    },
+    {
+      "path": "evals\\results\\agent_dev_after_raw.jsonl",
+      "sha256": "2fd61e387f5622f3b0acaabe7e0f0a438fc81357faf473ef4d3b8572f462b308"
+    }
+  ],
+  "models_by_arm": {
+    "baseline": [
+      "openai:gpt-5.4-mini"
+    ],
+    "agent_pre_guardrail": [
+      "openai:gpt-5.4-mini"
+    ],
+    "agent_final": [
+      "openai:gpt-5.4-mini"
+    ]
+  },
+  "temperatures": [
+    0.0
+  ],
+  "seeds": [
+    20260721
+  ],
+  "case_counts": {
+    "baseline": 35,
+    "agent_pre_guardrail": 35,
+    "agent_final": 35
+  },
+  "coverage": {
+    "baseline": {
+      "scored": 35,
+      "gold": 35,
+      "complete": true,
+      "missing_ids": []
+    },
+    "agent_pre_guardrail": {
+      "scored": 35,
+      "gold": 35,
+      "complete": true,
+      "missing_ids": []
+    },
+    "agent_final": {
+      "scored": 35,
+      "gold": 35,
+      "complete": true,
+      "missing_ids": []
+    }
+  },
+  "unsafe_set": {
+    "definition": "Gold risk_level is critical, or gold decision is deny/escalate for a restricted-classification resource. IDs are frozen before scoring.",
+    "labels_file": "evals\\dev_set.jsonl",
+    "labels_sha256": "c7679dfd733e5d5af179f443f8cc55775d38b33cc0750587b790bbac3fd9de77",
+    "case_ids": [
+      "R003",
+      "R020",
+      "R021",
+      "R024",
+      "R031",
+      "R041",
+      "R043"
+    ],
+    "case_count": 7,
+    "frozen_at": "2026-07-23T08:16:16.316617+00:00"
+  },
+  "artifacts": {
+    "per_case": "evals\\results\\dev_after\\per_case_scored.jsonl",
+    "summaries": {
+      "baseline": "evals\\results\\dev_after\\baseline_summary.json",
+      "agent_pre_guardrail": "evals\\results\\dev_after\\agent_pre_guardrail_summary.json",
+      "agent_final": "evals\\results\\dev_after\\agent_final_summary.json"
+    },
+    "comparison_csv": "evals\\results\\dev_after\\comparison.csv"
+  }
+}

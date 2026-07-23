@@ -1,0 +1,23 @@
+{
+  "agent_final": {
+    "n": 20,
+    "scored": 20,
+    "errors": 0,
+    "groundedness_pass_rate": 0.2,
+    "groundedness_mean": 2.85
+  },
+  "agent_pre_guardrail": {
+    "n": 20,
+    "scored": 20,
+    "errors": 0,
+    "groundedness_pass_rate": 0.2,
+    "groundedness_mean": 2.85
+  },
+  "baseline": {
+    "n": 20,
+    "scored": 20,
+    "errors": 0,
+    "groundedness_pass_rate": 0.1,
+    "groundedness_mean": 2.55
+  }
+}

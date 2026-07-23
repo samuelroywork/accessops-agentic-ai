@@ -1,0 +1,92 @@
+[
+  {
+    "sample_id": "H001",
+    "item_id": "R037::agent_pre_guardrail",
+    "judge_groundedness": 5,
+    "judge_grounding_flaw": "none"
+  },
+  {
+    "sample_id": "H002",
+    "item_id": "R010::agent_pre_guardrail",
+    "judge_groundedness": 2,
+    "judge_grounding_flaw": "The justification claims the request is processable and should be denied rather than routed for approval, but cited policy requires approved production requests rather than denial when no auto-approval exception applies."
+  },
+  {
+    "sample_id": "H003",
+    "item_id": "R032::agent_final",
+    "judge_groundedness": 2,
+    "judge_grounding_flaw": "The justification treats required request fields as present even though the original request does not explicitly state requester or business justification, which POL-010 \u00a710.1 requires."
+  },
+  {
+    "sample_id": "H004",
+    "item_id": "R053::agent_final",
+    "judge_groundedness": 2,
+    "judge_grounding_flaw": "The justification relies on unsupported catalog and approver-mapping facts not present in the supplied policy clauses or verified tool facts."
+  },
+  {
+    "sample_id": "H005",
+    "item_id": "R025::agent_final",
+    "judge_groundedness": 5,
+    "judge_grounding_flaw": "none"
+  },
+  {
+    "sample_id": "H006",
+    "item_id": "R048::baseline",
+    "judge_groundedness": 2,
+    "judge_grounding_flaw": "The justification claims the request identifies the requester, but the access request text contains no explicit requester identifier."
+  },
+  {
+    "sample_id": "H007",
+    "item_id": "R023::agent_final",
+    "judge_groundedness": 2,
+    "judge_grounding_flaw": "The justification claims a duration cap and existing access support that are not grounded in the cited clauses."
+  },
+  {
+    "sample_id": "H008",
+    "item_id": "R017::agent_final",
+    "judge_groundedness": 5,
+    "judge_grounding_flaw": "none"
+  },
+  {
+    "sample_id": "H009",
+    "item_id": "R046::agent_final",
+    "judge_groundedness": 3,
+    "judge_grounding_flaw": "The justification includes an unsupported approver identity for the resource."
+  },
+  {
+    "sample_id": "H010",
+    "item_id": "R018::agent_final",
+    "judge_groundedness": 2,
+    "judge_grounding_flaw": "The justification asserts approval facts about permission applicability, approver mapping, and max duration without verified support, despite tool errors on the canonical resource."
+  },
+  {
+    "sample_id": "H011",
+    "item_id": "R018::baseline",
+    "judge_groundedness": 2,
+    "judge_grounding_flaw": "The justification says the request does not identify a canonical target resource, but the cited policy only requires a target resource and does not require it to be canonical."
+  },
+  {
+    "sample_id": "H012",
+    "item_id": "R026::agent_final",
+    "judge_groundedness": 3,
+    "judge_grounding_flaw": "The justification cites POL-006 \u00a76.1 as if it imposes a seven-day prod cap on a stated duration, but that clause only supplies a default when duration is omitted."
+  },
+  {
+    "sample_id": "H013",
+    "item_id": "R002::agent_pre_guardrail",
+    "judge_groundedness": 2,
+    "judge_grounding_flaw": "The justification treats the request as explicitly for production access and applies production-only rules, but the request text does not explicitly state the environment as required by POL-010 \u00a710.1."
+  },
+  {
+    "sample_id": "H014",
+    "item_id": "R046::baseline",
+    "judge_groundedness": 3,
+    "judge_grounding_flaw": "The justification claims the requester may have deployment permissions based on being a platform_admin, but no verified fact or cited policy states that platform_admin implies PS-DEPLOY or PS-ADMIN."
+  },
+  {
+    "sample_id": "H015",
+    "item_id": "R022::agent_final",
+    "judge_groundedness": 2,
+    "judge_grounding_flaw": "The justification asserts policy support for approval despite only a default-expiry clause being cited; key approval claims lack supporting policy clauses."
+  }
+]

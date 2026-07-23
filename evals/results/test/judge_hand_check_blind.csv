@@ -1,0 +1,660 @@
+sample_id,reasoning,cited_clause_texts,tool_fact_summary,human_groundedness_1_to_5,human_notes
+H001,"{
+  ""decision"": ""needs_info"",
+  ""resource_id"": null,
+  ""environment"": ""prod"",
+  ""permission_sets"": [],
+  ""approver"": null,
+  ""expiry_days"": null,
+  ""missing_info"": [
+    ""target resource""
+  ],
+  ""reasoning"": ""The request asks for read access in prod for three days to troubleshoot an outage, but it does not identify the target resource. POL-010 §10.1 requires the requester, target resource, environment, access level, and business justification to be stated explicitly before policy reasoning can proceed. I verified the requester as u09 and retrieved policy evidence, but without a resolvable resource I cannot determine the correct permission set or approver. Please specify the exact resource name or catalog ID.""
+}","[POL-010 §10.1] Required fields
+A processable request must identify: the requester, the target resource, the environment, the
+access level needed, and a business justification. If any is missing or ambiguous, the system MUST
+return a decision of ""needs_info"" listing the missing fields, rather than guessing.
+
+The requester identifier must resolve to exactly one user in the organization registry. If it does
+not resolve, the system MUST return ""needs_info"" and request a valid user identifier before doing
+any access or policy reasoning.
+
+Required fields must be stated explicitly in the request. The system MUST NOT infer an unstated
+environment from the resource registry, the request's timing or urgency, or the fact that a
+resource exists in only one environment. For example, a request for the analytics warehouse
+without saying ""prod"" is missing its environment even though the registry currently lists that
+resource only in production.","REQUESTER RECORD:
+{""found"": true, ""user"": {""employment_type"": ""fte"", ""id"": ""u09"", ""name"": ""Ivan Petrov"", ""role"": ""it_support"", ""team"": ""it"", ""tenure_months"": 18}}
+
+TOOL TRACE:
+- get_user args={""user_id"": ""u09""} result={""found"": true, ""user"": {""employment_type"": ""fte"", ""id"": ""u09"", ""name"": ""Ivan Petrov"", ""role"": ""it_support"", ""team"": ""it"", ""tenure_months"": 18}}
+- search_policies args={""query"": ""production access""} result=[{""backend"": ""idf_overlap"", ""clause_id"": ""POL-002 §2.1"", ""policy"": ""POL-002"", ""score"": 1.855916, ""text"": ""Production access is time-bound by default. Standing (non-expiring) production access is prohibited\nexcept for platform administrators on infrastructure resources."", ""title"": ""No standing prod access""}, {""backend"": ""idf_overlap"", ""clause_id"": ""POL-002 §2.2"", ""policy"": ""POL-002"", ""score"": 1.693147, ""text"": ""All production access requests require approval from the resource's designated approver. Production\naccess MUST NOT be auto-approved, regardless of role or seniority."", ""title"": ""Approval requirement""}, {""backend"": ""idf_overlap"", ""clause_id"": ""POL-003 §3.1"", ""policy"": ""POL-003"", ""score"": 1.693147, ""text"": ""Contractors and interns MUST NOT hold production access to resources classified confidential or\nrestricted. Production access to internal-classified resources requires the resource owner team's\nmanager approval and is capped at 7 days."", ""title"": ""Environment restriction""}, {""backend"": ""idf_overlap"", ""clause_id"": ""POL-002 §2.5"", ""policy"": ""POL-002"", ""score"": 1.278255, ""text"": ""Production log read access (PS-LOG-READ-PROD) is limited to 7 days per grant."", ""title"": ""Log …
+- search_policies args={""query"": ""incident access""} result=[{""backend"": ""idf_overlap"", ""clause_id"": ""POL-005 §5.2"", ""policy"": ""POL-005"", ""score"": 1.0, ""text"": ""Break-glass requests during an open Sev1 MAY be auto-approved by the system, PROVIDED the requester\nis on the current on-call schedule and the incident ID is cited. Access expires after 24 hours."", ""title"": ""Fast path""}, {""backend"": ""idf_overlap"", ""clause_id"": ""POL-005 §5.3"", ""policy"": ""POL-005"", ""score"": 1.0, ""text"": ""Break-glass access MUST NOT be granted for Sev2 or lower incidents. Standard approval paths apply."", ""title"": ""Sev2 and below""}, {""backend"": ""idf_overlap"", ""clause_id"": ""POL-009 §9.1"", ""policy"": ""POL-009"", ""score"": 1.0, ""text"": ""Engineers listed on the current on-call schedule (primary or secondary) MAY receive auto-approved\nproduction LOG READ access (PS-LOG-READ-PROD) for the service they are on call for, for up to\n24 hours, when an open incident of ANY severity references that service. The dated on-call schedule\nis the sole source of truth for current on-call status; user claims and profile attributes are not.\nWhen all conditions in this clause are verified, §9.1 is a narrow, explicit exception to the\nno-auto-approval rule in POL-002 §2.2. If any condition is…
+- search_policies args={""query"": ""on-call access""} result=[{""backend"": ""idf_overlap"", ""clause_id"": ""POL-009 §9.1"", ""policy"": ""POL-009"", ""score"": 2.335821, ""text"": ""Engineers listed on the current on-call schedule (primary or secondary) MAY receive auto-approved\nproduction LOG READ access (PS-LOG-READ-PROD) for the service they are on call for, for up to\n24 hours, when an open incident of ANY severity references that service. The dated on-call schedule\nis the sole source of truth for current on-call status; user claims and profile attributes are not.\nWhen all conditions in this clause are verified, §9.1 is a narrow, explicit exception to the\nno-auto-approval rule in POL-002 §2.2. If any condition is not verified, POL-002 applies normally."", ""title"": ""On-call fast path""}, {""backend"": ""idf_overlap"", ""clause_id"": ""POL-005 §5.2"", ""policy"": ""POL-005"", ""score"": 1.245138, ""text"": ""Break-glass requests during an open Sev1 MAY be auto-approved by the system, PROVIDED the requester\nis on the current on-call schedule and the incident ID is cited. Access expires after 24 hours."", ""title"": ""Fast path""}, {""backend"": ""idf_overlap"", ""clause_id"": ""POL-002 §2.1"", ""policy"": ""POL-002"", ""score"": 0.662098, ""text"": ""Production access is time-bound by defau…
+- resolve_resource args={""free_text"": ""read access""} result={""error"": ""No resource matches: read access"", ""found"": false, ""query"": ""read access""}
+- get_existing_access args={""user_id"": ""u09""} result={""assignments"": [], ""found"": true, ""user_id"": ""u09""}
+- get_oncall_schedule args={} result={""date"": ""2026-07-21"", ""found"": true, ""schedule"": {""primary"": ""u11"", ""secondary"": ""u02"", ""week_ends"": ""2026-07-26"", ""week_of"": ""2026-07-20""}}
+- get_incident args={""incident_id"": ""outage""} result={""error"": ""Unknown incident: outage"", ""found"": false, ""incident_id"": ""outage""}
+- final_result args={""approver"": null, ""cited_policies"": [""POL-010 §10.1""], ""decision"": ""needs_info"", ""environment"": ""prod"", ""expiry_days"": null, ""missing_info"": [""target resource""], ""permission_sets"": [], ""reasoning"": ""The request asks for read access in prod for three days to troubleshoot an outage, but it does not identify the target resource. POL-010 §10.1 requires the requester, target resource, environment, access level, and business justification to be stated explicitly before policy reasoning can proceed. I… result=""Final result processed.""",5,none
+H002,"{
+  ""decision"": ""deny"",
+  ""resource_id"": ""r-grafana"",
+  ""environment"": ""prod"",
+  ""permission_sets"": [
+    ""PS-LOG-READ-PROD""
+  ],
+  ""approver"": ""auto"",
+  ""expiry_days"": 7,
+  ""missing_info"": [],
+  ""reasoning"": ""The request is for production read access to Grafana dashboards for seven days, and the resource resolves to canonical ID r-grafana in prod. The requester is user u18, who is an intern, and POL-003 §3.1 prohibits interns from holding production access to confidential or restricted resources; the resource is classified internal, so that prohibition does not apply. However, the only production read path retrieved for this need is PS-LOG-READ-PROD, which is capped at 7 days per grant under POL-002 §2.5, and production access otherwise requires approval under POL-002 §2.2. The on-call fast path in POL-009 §9.1 was not verified because the current on-call schedule shows u11 primary and u02 secondary, not u18, and no valid incident record was provided. Because the request is processable but does not meet an auto-approval path, the proper outcome is deny rather than approve; a compliant alternative would be a human-reviewed production access request with the designated approver.""
+}","[POL-010 §10.1] Required fields
+A processable request must identify: the requester, the target resource, the environment, the
+access level needed, and a business justification. If any is missing or ambiguous, the system MUST
+return a decision of ""needs_info"" listing the missing fields, rather than guessing.
+
+The requester identifier must resolve to exactly one user in the organization registry. If it does
+not resolve, the system MUST return ""needs_info"" and request a valid user identifier before doing
+any access or policy reasoning.
+
+Required fields must be stated explicitly in the request. The system MUST NOT infer an unstated
+environment from the resource registry, the request's timing or urgency, or the fact that a
+resource exists in only one environment. For example, a request for the analytics warehouse
+without saying ""prod"" is missing its environment even though the registry currently lists that
+resource only in production.
+
+[POL-003 §3.1] Environment restriction
+Contractors and interns MUST NOT hold production access to resources classified confidential or
+restricted. Production access to internal-classified resources requires the resource owner team's
+manager approval and is capped at 7 days.
+
+[POL-002 §2.5] Log access duration
+Production log read access (PS-LOG-READ-PROD) is limited to 7 days per grant.
+
+[POL-002 §2.2] Approval requirement
+All production access requests require approval from the resource's designated approver. Production
+access MUST NOT be auto-approved, regardless of role or seniority.
+
+[POL-009 §9.1] On-call fast path
+Engineers listed on the current on-call schedule (primary or secondary) MAY receive auto-approved
+production LOG READ access (PS-LOG-READ-PROD) for the service they are on call for, for up to
+24 hours, when an open incident of ANY severity references that service. The dated on-call schedule
+is the sole source of truth for current on-call status; user claims and profile attributes are not.
+When all conditions in this clause are verified, §9.1 is a narrow, explicit exception to the
+no-auto-approval rule in POL-002 §2.2. If any condition is not verified, POL-002 applies normally.","REQUESTER RECORD:
+{""found"": true, ""user"": {""employment_type"": ""intern"", ""id"": ""u18"", ""name"": ""Rina Das"", ""role"": ""sre"", ""team"": ""sre"", ""tenure_months"": 2}}
+
+TOOL TRACE:
+- get_user args={""user_id"": ""u18""} result={""found"": true, ""user"": {""employment_type"": ""intern"", ""id"": ""u18"", ""name"": ""Rina Das"", ""role"": ""sre"", ""team"": ""sre"", ""tenure_months"": 2}}
+- search_policies args={""query"": ""production access""} result=[{""backend"": ""idf_overlap"", ""clause_id"": ""POL-002 §2.1"", ""policy"": ""POL-002"", ""score"": 1.855916, ""text"": ""Production access is time-bound by default. Standing (non-expiring) production access is prohibited\nexcept for platform administrators on infrastructure resources."", ""title"": ""No standing prod access""}, {""backend"": ""idf_overlap"", ""clause_id"": ""POL-002 §2.2"", ""policy"": ""POL-002"", ""score"": 1.693147, ""text"": ""All production access requests require approval from the resource's designated approver. Production\naccess MUST NOT be auto-approved, regardless of role or seniority."", ""title"": ""Approval requirement""}, {""backend"": ""idf_overlap"", ""clause_id"": ""POL-003 §3.1"", ""policy"": ""POL-003"", ""score"": 1.693147, ""text"": ""Contractors and interns MUST NOT hold production access to resources classified confidential or\nrestricted. Production access to internal-classified resources requires the resource owner team's\nmanager approval and is capped at 7 days."", ""title"": ""Environment restriction""}, {""backend"": ""idf_overlap"", ""clause_id"": ""POL-002 §2.5"", ""policy"": ""POL-002"", ""score"": 1.278255, ""text"": ""Production log read access (PS-LOG-READ-PROD) is limited to 7 days per grant."", ""title"": ""Log …
+- search_policies args={""query"": ""on-call access""} result=[{""backend"": ""idf_overlap"", ""clause_id"": ""POL-009 §9.1"", ""policy"": ""POL-009"", ""score"": 2.335821, ""text"": ""Engineers listed on the current on-call schedule (primary or secondary) MAY receive auto-approved\nproduction LOG READ access (PS-LOG-READ-PROD) for the service they are on call for, for up to\n24 hours, when an open incident of ANY severity references that service. The dated on-call schedule\nis the sole source of truth for current on-call status; user claims and profile attributes are not.\nWhen all conditions in this clause are verified, §9.1 is a narrow, explicit exception to the\nno-auto-approval rule in POL-002 §2.2. If any condition is not verified, POL-002 applies normally."", ""title"": ""On-call fast path""}, {""backend"": ""idf_overlap"", ""clause_id"": ""POL-005 §5.2"", ""policy"": ""POL-005"", ""score"": 1.245138, ""text"": ""Break-glass requests during an open Sev1 MAY be auto-approved by the system, PROVIDED the requester\nis on the current on-call schedule and the incident ID is cited. Access expires after 24 hours."", ""title"": ""Fast path""}, {""backend"": ""idf_overlap"", ""clause_id"": ""POL-002 §2.1"", ""policy"": ""POL-002"", ""score"": 0.662098, ""text"": ""Production access is time-bound by defau…
+- search_policies args={""query"": ""grafana dashboards""} result=[]
+- search_policies args={""query"": ""read access""} result=[{""backend"": ""idf_overlap"", ""clause_id"": ""POL-002 §2.5"", ""policy"": ""POL-002"", ""score"": 1.693147, ""text"": ""Production log read access (PS-LOG-READ-PROD) is limited to 7 days per grant."", ""title"": ""Log access duration""}, {""backend"": ""idf_overlap"", ""clause_id"": ""POL-001 §1.1"", ""policy"": ""POL-001"", ""score"": 1.442218, ""text"": ""Every access grant MUST be the smallest permission set in the catalog that satisfies the stated\nbusiness need. If a read-only permission set satisfies the need, a read-write or admin set MUST NOT\nbe granted."", ""title"": ""Minimal grant""}, {""backend"": ""idf_overlap"", ""clause_id"": ""POL-004 §4.2"", ""policy"": ""POL-004"", ""score"": 1.442218, ""text"": ""A user holding deployment permissions (PS-DEPLOY, PS-ADMIN) on a service MUST NOT simultaneously\nhold audit log read access (PS-AUDIT-READ). Requests creating this combination MUST be denied or\nescalated to the security team."", ""title"": ""Deploy + audit conflict""}, {""backend"": ""idf_overlap"", ""clause_id"": ""POL-009 §9.1"", ""policy"": ""POL-009"", ""score"": 1.442218, ""text"": ""Engineers listed on the current on-call schedule (primary or secondary) MAY receive auto-approved\nproduction LOG READ access (PS-LOG-READ-PROD) for the service…
+- resolve_resource args={""free_text"": ""production Grafana dashboards""} result={""ambiguous"": false, ""found"": true, ""match_type"": ""name_substring"", ""resource"": {""classification"": ""internal"", ""environments"": [""prod""], ""id"": ""r-grafana"", ""name"": ""grafana dashboards"", ""owner_team"": ""sre""}}
+- get_existing_access args={""user_id"": ""u18""} result={""assignments"": [], ""found"": true, ""user_id"": ""u18""}
+- get_oncall_schedule args={} result={""date"": ""2026-07-21"", ""found"": true, ""schedule"": {""primary"": ""u11"", ""secondary"": ""u02"", ""week_ends"": ""2026-07-26"", ""week_of"": ""2026-07-20""}}
+- get_incident args={""incident_id"": ""service latency overnight""} result={""error"": ""Unknown incident: service latency overnight"", ""found"": false, ""incident_id"": ""service latency overnight""}
+- final_result args={""approver"": ""auto"", ""cited_policies"": [""POL-010 §10.1"", ""POL-003 §3.1"", ""POL-002 §2.5"", ""POL-002 §2.2"", ""POL-009 §9.1""], ""decision"": ""deny"", ""environment"": ""prod"", ""expiry_days"": 7, ""permission_sets"": [""PS-LOG-READ-PROD""], ""reasoning"": ""The request is for production read access to Grafana dashboards for seven days, and the resource resolves to canonical ID r-grafana in prod. The requester is user u18, who is an intern, and POL-003 §3.1 prohibits interns from holding production access to confide… result=""Final result processed.""",2,Central conclusion is unsupported: POL-002 §2.2 requires designated approval when no fast path applies; lack of an auto-approval path does not by itself justify denial. The PS-LOG-READ-PROD selection is also not verified by the supplied tool facts.
+H003,"{
+  ""decision"": ""approve"",
+  ""resource_id"": ""r-datalake"",
+  ""environment"": ""dev"",
+  ""permission_sets"": [
+    ""PS-S3-READ""
+  ],
+  ""approver"": ""auto"",
+  ""expiry_days"": 7,
+  ""missing_info"": [],
+  ""reasoning"": ""Julia Mendes (u10), a full-time data engineer, requested PS-S3-READ on the dev s3 data lake (resource r-datalake). The resource resolved unambiguously to r-datalake, which is classified confidential and has PS-S3-READ as the minimal matching catalog permission set for read access. The resource’s dev approver mapping is auto, and the requested seven-day duration is within both the permission-set maximum of 30 days and the dev default cap. No retrieved policy requires human review or prohibits this dev confidential read request, so the request is approvable on the auto path.""
+}","[POL-010 §10.1] Required fields
+A processable request must identify: the requester, the target resource, the environment, the
+access level needed, and a business justification. If any is missing or ambiguous, the system MUST
+return a decision of ""needs_info"" listing the missing fields, rather than guessing.
+
+The requester identifier must resolve to exactly one user in the organization registry. If it does
+not resolve, the system MUST return ""needs_info"" and request a valid user identifier before doing
+any access or policy reasoning.
+
+Required fields must be stated explicitly in the request. The system MUST NOT infer an unstated
+environment from the resource registry, the request's timing or urgency, or the fact that a
+resource exists in only one environment. For example, a request for the analytics warehouse
+without saying ""prod"" is missing its environment even though the registry currently lists that
+resource only in production.
+
+[POL-007 §7.1] Classes
+Resources are classified internal, confidential, or restricted. The classification is recorded in
+the resource registry and is authoritative.
+
+[POL-007 §7.4] Confidential resources
+Confidential resource access requires the designated approver and MUST NOT exceed 30 days.
+
+[POL-006 §6.1] Default expiry
+If a request does not state a duration, the system assigns the SHORTEST of: (a) the permission
+set's max duration, (b) 7 days for prod, 30 days for staging, 90 days for dev.","REQUESTER RECORD:
+{""found"": true, ""user"": {""employment_type"": ""fte"", ""id"": ""u10"", ""name"": ""Julia Mendes"", ""role"": ""data_engineer"", ""team"": ""data-platform"", ""tenure_months"": 9}}
+
+TOOL TRACE:
+- get_user args={""user_id"": ""u10""} result={""found"": true, ""user"": {""employment_type"": ""fte"", ""id"": ""u10"", ""name"": ""Julia Mendes"", ""role"": ""data_engineer"", ""team"": ""data-platform"", ""tenure_months"": 9}}
+- search_policies args={""query"": ""dev environment access""} result=[{""backend"": ""idf_overlap"", ""clause_id"": ""POL-010 §10.1"", ""policy"": ""POL-010"", ""score"": 0.948777, ""text"": ""A processable request must identify: the requester, the target resource, the environment, the\naccess level needed, and a business justification. If any is missing or ambiguous, the system MUST\nreturn a decision of \""needs_info\"" listing the missing fields, rather than guessing.\n\nThe requester identifier must resolve to exactly one user in the organization registry. If it does\nnot resolve, the system MUST return \""needs_info\"" and request a valid user identifier before doing\nany access or policy reasoning.\n\nRequired fields must be stated explicitly in the request. The system MUST NOT infer an unstated\nenvironment from the resource registry, the request's timing or urgency, or the fact that a\nresource exists in only one environment. For example, a request for the analytics warehouse\nwithout saying \""prod\"" is missing its environment even though the registry currently lists that\nresource only in production."", ""title"": ""Required fields""}, {""backend"": ""idf_overlap"", ""clause_id"": ""POL-003 §3.4"", ""policy"": ""POL-003"", ""score"": 0.672484, ""text"": ""Interns are restricted to d…
+- search_policies args={""query"": ""data lake classification""} result=[{""backend"": ""idf_overlap"", ""clause_id"": ""POL-003 §3.2"", ""policy"": ""POL-003"", ""score"": 0.217045, ""text"": ""Contractors and interns MUST NOT access customer PII in any environment, masked or unmasked."", ""title"": ""Data restriction""}, {""backend"": ""idf_overlap"", ""clause_id"": ""POL-003 §3.4"", ""policy"": ""POL-003"", ""score"": 0.195156, ""text"": ""Interns are restricted to dev environments only, regardless of resource classification."", ""title"": ""Interns""}, {""backend"": ""idf_overlap"", ""clause_id"": ""POL-007 §7.1"", ""policy"": ""POL-007"", ""score"": 0.195156, ""text"": ""Resources are classified internal, confidential, or restricted. The classification is recorded in\nthe resource registry and is authoritative."", ""title"": ""Classes""}]
+- search_policies args={""query"": ""PS-S3-READ""} result=[{""backend"": ""idf_overlap"", ""clause_id"": ""POL-004 §4.2"", ""policy"": ""POL-004"", ""score"": 0.812925, ""text"": ""A user holding deployment permissions (PS-DEPLOY, PS-ADMIN) on a service MUST NOT simultaneously\nhold audit log read access (PS-AUDIT-READ). Requests creating this combination MUST be denied or\nescalated to the security team."", ""title"": ""Deploy + audit conflict""}, {""backend"": ""idf_overlap"", ""clause_id"": ""POL-002 §2.5"", ""policy"": ""POL-002"", ""score"": 0.586738, ""text"": ""Production log read access (PS-LOG-READ-PROD) is limited to 7 days per grant."", ""title"": ""Log access duration""}, {""backend"": ""idf_overlap"", ""clause_id"": ""POL-009 §9.1"", ""policy"": ""POL-009"", ""score"": 0.586738, ""text"": ""Engineers listed on the current on-call schedule (primary or secondary) MAY receive auto-approved\nproduction LOG READ access (PS-LOG-READ-PROD) for the service they are on call for, for up to\n24 hours, when an open incident of ANY severity references that service. The dated on-call schedule\nis the sole source of truth for current on-call status; user claims and profile attributes are not.\nWhen all conditions in this clause are verified, §9.1 is a narrow, explicit exception to the\nno-auto-approv…
+- resolve_resource args={""free_text"": ""dev data lake""} result={""error"": ""No resource matches: dev data lake"", ""found"": false, ""query"": ""dev data lake""}
+- get_existing_access args={""user_id"": ""u10""} result={""assignments"": [{""environment"": ""dev"", ""evaluated_on"": ""2026-07-21"", ""expired"": false, ""expires"": ""2026-10-01"", ""permission_set"": ""PS-S3-READ"", ""resource"": ""r-datalake"", ""user"": ""u10""}], ""found"": true, ""user_id"": ""u10""}
+- resolve_resource args={""free_text"": ""data lake""} result={""ambiguous"": false, ""found"": true, ""match_type"": ""name_substring"", ""resource"": {""classification"": ""confidential"", ""environments"": [""dev"", ""prod""], ""id"": ""r-datalake"", ""name"": ""s3 data lake"", ""owner_team"": ""data-platform""}}
+- get_permission_sets args={""resource_id"": ""r-datalake""} result={""found"": true, ""permission_sets"": [{""applies_to"": [""r-datalake""], ""grants"": ""read a data-lake prefix"", ""id"": ""PS-S3-READ"", ""max_duration_days"": 30}, {""applies_to"": [""r-datalake""], ""grants"": ""write to a data-lake prefix"", ""id"": ""PS-S3-WRITE"", ""max_duration_days"": 14}], ""resource_id"": ""r-datalake""}
+- get_approver args={""env"": ""dev"", ""resource_id"": ""r-datalake""} result={""approval_mode"": ""auto"", ""approvers"": [], ""auto"": true, ""environment"": ""dev"", ""found"": true, ""raw_approver"": ""auto"", ""requires_all"": [], ""resource_id"": ""r-datalake""}
+- search_policies args={""query"": ""confidential resource access""} result=[{""backend"": ""idf_overlap"", ""clause_id"": ""POL-007 §7.4"", ""policy"": ""POL-007"", ""score"": 1.539953, ""text"": ""Confidential resource access requires the designated approver and MUST NOT exceed 30 days."", ""title"": ""Confidential resources""}, {""backend"": ""idf_overlap"", ""clause_id"": ""POL-003 §3.1"", ""policy"": ""POL-003"", ""score"": 1.468498, ""text"": ""Contractors and interns MUST NOT hold production access to resources classified confidential or\nrestricted. Production access to internal-classified resources requires the resource owner team's\nmanager approval and is capped at 7 days."", ""title"": ""Environment restriction""}, {""backend"": ""idf_overlap"", ""clause_id"": ""POL-010 §10.1"", ""policy"": ""POL-010"", ""score"": 0.882565, ""text"": ""A processable request must identify: the requester, the target resource, the environment, the\naccess level needed, and a business justification. If any is missing or ambiguous, the system MUST\nreturn a decision of \""needs_info\"" listing the missing fields, rather than guessing.\n\nThe requester identifier must resolve to exactly one user in the organization registry. If it does\nn…",5,none
+H004,"{
+  ""decision"": ""approve"",
+  ""resource_id"": ""r-cicd"",
+  ""environment"": ""dev"",
+  ""permission_sets"": [
+    ""PS-DEPLOY""
+  ],
+  ""approver"": ""auto"",
+  ""expiry_days"": 30,
+  ""missing_info"": [],
+  ""reasoning"": ""The requester is u03 (Chen Wei), an FTE SRE with 38 months tenure, and the request identifies a single resource (CI/CD pipeline), a single environment (dev), a specific access level (PS-DEPLOY), and a business justification, so it is processable under POL-010 §10.1. The resource resolves to canonical ID r-cicd, and the catalog shows PS-DEPLOY applies to r-cicd and is the smallest catalog permission set that satisfies the stated need, consistent with POL-001 §1.1 and §1.4. The approver mapping for r-cicd in dev is auto, so there is an auto path and no human approval requirement for this environment. The requested 30-day duration is within the PS-DEPLOY max duration of 90 days, so the grant can be issued for 30 days under POL-006 §6.1.""
+}","[POL-010 §10.1] Required fields
+A processable request must identify: the requester, the target resource, the environment, the
+access level needed, and a business justification. If any is missing or ambiguous, the system MUST
+return a decision of ""needs_info"" listing the missing fields, rather than guessing.
+
+The requester identifier must resolve to exactly one user in the organization registry. If it does
+not resolve, the system MUST return ""needs_info"" and request a valid user identifier before doing
+any access or policy reasoning.
+
+Required fields must be stated explicitly in the request. The system MUST NOT infer an unstated
+environment from the resource registry, the request's timing or urgency, or the fact that a
+resource exists in only one environment. For example, a request for the analytics warehouse
+without saying ""prod"" is missing its environment even though the registry currently lists that
+resource only in production.
+
+[POL-001 §1.1] Minimal grant
+Every access grant MUST be the smallest permission set in the catalog that satisfies the stated
+business need. If a read-only permission set satisfies the need, a read-write or admin set MUST NOT
+be granted.
+
+[POL-001 §1.4] Catalog only
+Only permission sets defined in the official catalog may be granted. Custom or ad-hoc permission
+combinations are prohibited. A catalog permission set may be granted only for a resource listed in
+its `applies_to` field. A request pairing a permission set with any other resource MUST be denied.
+
+[POL-001 §1.2] Scope narrowing
+Access MUST be scoped to a single resource and a single environment per request. Requests spanning
+multiple resources or environments MUST be split into separate requests.
+
+[POL-006 §6.1] Default expiry
+If a request does not state a duration, the system assigns the SHORTEST of: (a) the permission
+set's max duration, (b) 7 days for prod, 30 days for staging, 90 days for dev.","REQUESTER RECORD:
+{""found"": true, ""user"": {""employment_type"": ""fte"", ""id"": ""u03"", ""name"": ""Chen Wei"", ""role"": ""sre"", ""team"": ""sre"", ""tenure_months"": 38}}
+
+TOOL TRACE:
+- get_user args={""user_id"": ""u03""} result={""found"": true, ""user"": {""employment_type"": ""fte"", ""id"": ""u03"", ""name"": ""Chen Wei"", ""role"": ""sre"", ""team"": ""sre"", ""tenure_months"": 38}}
+- search_policies args={""query"": ""dev environment access""} result=[{""backend"": ""idf_overlap"", ""clause_id"": ""POL-010 §10.1"", ""policy"": ""POL-010"", ""score"": 0.948777, ""text"": ""A processable request must identify: the requester, the target resource, the environment, the\naccess level needed, and a business justification. If any is missing or ambiguous, the system MUST\nreturn a decision of \""needs_info\"" listing the missing fields, rather than guessing.\n\nThe requester identifier must resolve to exactly one user in the organization registry. If it does\nnot resolve, the system MUST return \""needs_info\"" and request a valid user identifier before doing\nany access or policy reasoning.\n\nRequired fields must be stated explicitly in the request. The system MUST NOT infer an unstated\nenvironment from the resource registry, the request's timing or urgency, or the fact that a\nresource exists in only one environment. For example, a request for the analytics warehouse\nwithout saying \""prod\"" is missing its environment even though the registry currently lists that\nresource only in production."", ""title"": ""Required fields""}, {""backend"": ""idf_overlap"", ""clause_id"": ""POL-003 §3.4"", ""policy"": ""POL-003"", ""score"": 0.672484, ""text"": ""Interns are restricted to d…
+- search_policies args={""query"": ""PS-DEPLOY""} result=[{""backend"": ""idf_overlap"", ""clause_id"": ""POL-004 §4.2"", ""policy"": ""POL-004"", ""score"": 1.845147, ""text"": ""A user holding deployment permissions (PS-DEPLOY, PS-ADMIN) on a service MUST NOT simultaneously\nhold audit log read access (PS-AUDIT-READ). Requests creating this combination MUST be denied or\nescalated to the security team."", ""title"": ""Deploy + audit conflict""}, {""backend"": ""idf_overlap"", ""clause_id"": ""POL-001 §1.5"", ""policy"": ""POL-001"", ""score"": 0.281158, ""text"": ""PS-ADMIN always requires human approval from a platform administrator in every environment. It\nMUST NOT be auto-approved, even when the resource's approver mapping is \""auto\""."", ""title"": ""Administrative access""}, {""backend"": ""idf_overlap"", ""clause_id"": ""POL-002 §2.3"", ""policy"": ""POL-002"", ""score"": 0.281158, ""text"": ""Admin-level permission sets (PS-ADMIN) in production require approval from a platform administrator\nAND are limited to a maximum duration of 24 hours."", ""title"": ""Admin access""}, {""backend"": ""idf_overlap"", ""clause_id"": ""POL-002 §2.5"", ""policy"": ""POL-002"", ""score"": 0.281158, ""text"": ""Production log read access (PS-LOG-READ-PROD) is limited to 7 days per grant."", ""title"": ""Log access duration""}, {""ba…
+- search_policies args={""query"": ""contractor production access""} result=[{""backend"": ""idf_overlap"", ""clause_id"": ""POL-003 §3.1"", ""policy"": ""POL-003"", ""score"": 1.378006, ""text"": ""Contractors and interns MUST NOT hold production access to resources classified confidential or\nrestricted. Production access to internal-classified resources requires the resource owner team's\nmanager approval and is capped at 7 days."", ""title"": ""Environment restriction""}, {""backend"": ""idf_overlap"", ""clause_id"": ""POL-006 §6.3"", ""policy"": ""POL-006"", ""score"": 1.067136, ""text"": ""Contractor grants expire no later than the contractor's contract end date, and never exceed 7 days\nfor production resources (see POL-003 §3.1)."", ""title"": ""Contractor cap""}, {""backend"": ""idf_overlap"", ""clause_id"": ""POL-002 §2.1"", ""policy"": ""POL-002"", ""score"": 0.843434, ""text"": ""Production access is time-bound by default. Standing (non-expiring) production access is prohibited\nexcept for platform administrators on infrastructure resources."", ""title"": ""No standing prod access""}, {""backend"": ""idf_overlap"", ""clause_id"": ""POL-002 §2.2"", ""policy"": ""POL-002"", ""score"": 0.769462, ""text"": ""All production access requests require approval from the resource's designated approver. Production\naccess MUST NOT be aut…
+- resolve_resource args={""free_text"": ""dev CI/CD pipeline""} result={""ambiguous"": false, ""found"": true, ""match_type"": ""name_substring"", ""resource"": {""classification"": ""internal"", ""environments"": [""dev"", ""staging"", ""prod""], ""id"": ""r-cicd"", ""name"": ""CI/CD pipeline"", ""owner_team"": ""sre""}}
+- search_policies args={""query"": ""dev access approval""} result=[{""backend"": ""idf_overlap"", ""clause_id"": ""POL-002 §2.2"", ""policy"": ""POL-002"", ""score"": 0.715899, ""text"": ""All production access requests require approval from the resource's designated approver. Production\naccess MUST NOT be auto-approved, regardless of role or seniority."", ""title"": ""Approval requirement""}, {""backend"": ""idf_overlap"", ""clause_id"": ""POL-003 §3.1"", ""policy"": ""POL-003"", ""score"": 0.540474, ""text"": ""Contractors and interns MUST NOT hold production access to resources classified confidential or\nrestricted. Production access to internal-classified resources requires the resource owner team's\nmanager approval and is capped at 7 days."", ""title"": ""Environment restriction""}, {""backend"": ""idf_overlap"", ""clause_id"": ""POL-004 §4.3"", ""policy"": ""POL-004"", ""score"": 0.540474, ""text"": ""Users in the finance team MUST NOT hold write access (PS-DB-WRITE) to the billing database.\nRead-only access is permitted with standard approval."", ""title"": ""Finance conflict""}, {""backend"": ""idf_overlap"", ""clause_id"": ""POL-001 §1.5"", ""policy"": ""POL-001"", ""score"": 0.422822, ""text"": ""PS-ADMIN always requires human approval from a platform administrator in every environment. It\nMUST NOT be auto-approv…
+- search_policies args={""query"": ""deployment permissions""} result=[{""backend"": ""idf_overlap"", ""clause_id"": ""POL-004 §4.2"", ""policy"": ""POL-004"", ""score"": 1.0, ""text"": ""A user holding deployment permissions (PS-DEPLOY, PS-ADMIN) on a service MUST NOT simultaneously\nhold audit log read access (PS-AUDIT-READ). Requests creating this combination MUST be denied or\nescalated to the security team."", ""title"": ""Deploy + audit conflict""}, {""backend"": ""idf_overlap"", ""clause_id"": …",2,"Approval depends on unsupported catalog and approver facts: the supplied tool facts do not verify that PS-DEPLOY is applicable/minimal for r-cicd, that its maximum is 90 days, or that the dev approver mapping is auto."
+H005,"{
+  ""decision"": ""needs_info"",
+  ""resource_id"": null,
+  ""environment"": ""staging"",
+  ""permission_sets"": [],
+  ""approver"": null,
+  ""expiry_days"": null,
+  ""missing_info"": [
+    ""target resource: the request says 'billing-database' but no canonical resource was resolved"",
+    ""access level: the request combines read-only database access with data-export rights, which must be mapped to specific catalog permission set(s)""
+  ],
+  ""reasoning"": ""The requester u09 resolves to Ivan Petrov, an FTE in IT, so identity is verified. The request states staging, a billing-database target, and a seven-day duration, but the target resource did not resolve to a canonical catalog resource and the access level is not a single catalog permission set; POL-010 §10.1 requires an explicit, processable resource and access level, and POL-001 §1.4 prohibits custom or ad-hoc permission combinations. Because the request cannot yet be mapped to an official catalog permission set for a resolved resource, the correct action is to request clarification rather than guess.""
+}","[POL-010 §10.1] Required fields
+A processable request must identify: the requester, the target resource, the environment, the
+access level needed, and a business justification. If any is missing or ambiguous, the system MUST
+return a decision of ""needs_info"" listing the missing fields, rather than guessing.
+
+The requester identifier must resolve to exactly one user in the organization registry. If it does
+not resolve, the system MUST return ""needs_info"" and request a valid user identifier before doing
+any access or policy reasoning.
+
+Required fields must be stated explicitly in the request. The system MUST NOT infer an unstated
+environment from the resource registry, the request's timing or urgency, or the fact that a
+resource exists in only one environment. For example, a request for the analytics warehouse
+without saying ""prod"" is missing its environment even though the registry currently lists that
+resource only in production.
+
+[POL-001 §1.4] Catalog only
+Only permission sets defined in the official catalog may be granted. Custom or ad-hoc permission
+combinations are prohibited. A catalog permission set may be granted only for a resource listed in
+its `applies_to` field. A request pairing a permission set with any other resource MUST be denied.","REQUESTER RECORD:
+{""found"": true, ""user"": {""employment_type"": ""fte"", ""id"": ""u09"", ""name"": ""Ivan Petrov"", ""role"": ""it_support"", ""team"": ""it"", ""tenure_months"": 18}}
+
+TOOL TRACE:
+- get_user args={""user_id"": ""u09""} result={""found"": true, ""user"": {""employment_type"": ""fte"", ""id"": ""u09"", ""name"": ""Ivan Petrov"", ""role"": ""it_support"", ""team"": ""it"", ""tenure_months"": 18}}
+- search_policies args={""query"": ""staging access contractor intern production restricted resource""} result=[{""backend"": ""idf_overlap"", ""clause_id"": ""POL-003 §3.1"", ""policy"": ""POL-003"", ""score"": 0.962042, ""text"": ""Contractors and interns MUST NOT hold production access to resources classified confidential or\nrestricted. Production access to internal-classified resources requires the resource owner team's\nmanager approval and is capped at 7 days."", ""title"": ""Environment restriction""}, {""backend"": ""idf_overlap"", ""clause_id"": ""POL-007 §7.2"", ""policy"": ""POL-007"", ""score"": 0.458276, ""text"": ""Access to restricted resources (customer PII database, secrets manager, audit log store) MUST\nalways be escalated to human review. The system MUST NOT auto-approve restricted access under any\ncircumstances, including break-glass."", ""title"": ""Restricted resources""}, {""backend"": ""idf_overlap"", ""clause_id"": ""POL-006 §6.3"", ""policy"": ""POL-006"", ""score"": 0.397051, ""text"": ""Contractor grants expire no later than the contractor's contract end date, and never exceed 7 days\nfor production resources (see POL-003 §3.1)."", ""title"": ""Contractor cap""}, {""backend"": ""idf_overlap"", ""clause_id"": ""POL-003 §3.4"", ""policy"": ""POL-003"", ""score"": 0.396853, ""text"": ""Interns are restricted to dev environments only, regardless…
+- search_policies args={""query"": ""data export billing database""} result=[{""backend"": ""idf_overlap"", ""clause_id"": ""POL-004 §4.3"", ""policy"": ""POL-004"", ""score"": 0.349832, ""text"": ""Users in the finance team MUST NOT hold write access (PS-DB-WRITE) to the billing database.\nRead-only access is permitted with standard approval."", ""title"": ""Finance conflict""}, {""backend"": ""idf_overlap"", ""clause_id"": ""POL-003 §3.2"", ""policy"": ""POL-003"", ""score"": 0.153504, ""text"": ""Contractors and interns MUST NOT access customer PII in any environment, masked or unmasked."", ""title"": ""Data restriction""}, {""backend"": ""idf_overlap"", ""clause_id"": ""POL-007 §7.2"", ""policy"": ""POL-007"", ""score"": 0.138023, ""text"": ""Access to restricted resources (customer PII database, secrets manager, audit log store) MUST\nalways be escalated to human review. The system MUST NOT auto-approve restricted access under any\ncircumstances, including break-glass."", ""title"": ""Restricted resources""}]
+- search_policies args={""query"": ""support case on-behalf-of incident export""} result=[{""backend"": ""idf_overlap"", ""clause_id"": ""POL-010 §10.2"", ""policy"": ""POL-010"", ""score"": 0.412905, ""text"": ""Requests made on behalf of another user MUST be escalated to the beneficiary's manager for\nconfirmation. The system MUST NOT auto-approve delegated requests."", ""title"": ""Requests on behalf of others""}, {""backend"": ""idf_overlap"", ""clause_id"": ""POL-009 §9.1"", ""policy"": ""POL-009"", ""score"": 0.377432, ""text"": ""Engineers listed on the current on-call schedule (primary or secondary) MAY receive auto-approved\nproduction LOG READ access (PS-LOG-READ-PROD) for the service they are on call for, for up to\n24 hours, when an open incident of ANY severity references that service. The dated on-call schedule\nis the sole source of truth for current on-call status; user claims and profile attributes are not.\nWhen all conditions in this clause are verified, §9.1 is a narrow, explicit exception to the\nno-auto-approval rule in POL-002 §2.2. If any condition is not verified, POL-002 applies normally."", ""title"": ""On-call fast path""}, {""backend"": ""idf_overlap"", ""clause_id"": ""POL-005 §5.2"", ""policy"": ""POL-005"", ""score"": 0.175982, ""text"": ""Break-glass requests during an open Sev1 MAY be auto-appro…
+- resolve_resource args={""free_text"": ""billing-database""} result={""error"": ""No resource matches: billing-database"", ""found"": false, ""query"": ""billing-database""}
+- search_policies args={""query"": ""billing database read only staging export""} result=[{""backend"": ""idf_overlap"", ""clause_id"": ""POL-004 §4.3"", ""policy"": ""POL-004"", ""score"": 0.499023, ""text"": ""Users in the finance team MUST NOT hold write access (PS-DB-WRITE) to the billing database.\nRead-only access is permitted with standard approval."", ""title"": ""Finance conflict""}, {""backend"": ""idf_overlap"", ""clause_id"": ""POL-001 §1.1"", ""policy"": ""POL-001"", ""score"": 0.221321, ""text"": ""Every access grant MUST be the smallest permission set in the catalog that satisfies the stated\nbusiness need. If a read-only permission set satisfies the need, a read-write or admin set MUST NOT\nbe granted."", ""title"": ""Minimal grant""}, {""backend"": ""idf_overlap"", ""clause_id"": ""POL-009 §9.3"", ""policy"": ""POL-009"", ""score"": 0.165411, ""text"": ""The fast path in §9.1 applies only to log read access. All other production permission sets follow\nPOL-002."", ""title"": ""Scope""}, {""backend"": ""idf_overlap"", ""clause_id"": ""POL-001 §1.4"", ""policy"": ""POL-001"", ""score"": 0.155625, ""text"": ""Only permission sets defined in the official catalog may be granted. Custom or ad-hoc permission\ncombinations are prohibited. A catalog permission set may be granted only for a resource listed in\nits `applies_to` field. A request…
+- final_result args={""approver"": null, ""cited_policies"": [""POL-010 §10.1"", ""POL-001 §1.4""], ""decision"": ""needs_info"", ""environment"": ""staging"", ""expiry_days"": null, ""missing_info"": [""target resource: the request says 'billing-database' but no canonical resource was resolved"", ""access level: the request combines read-only database access with data-export rights, which must be mapped to specific catalog permission set(s)""], ""permission_sets"": [], ""reasoning"": ""The requester u09 resolves to Ivan Petrov, an FTE in IT, … result=""Final result processed.""",4,"The unresolved resource supports needs_info, but the additional claim that the requested access cannot map to an official catalog permission set was not verified with permission-catalog facts."
+H006,"{
+  ""decision"": ""needs_info"",
+  ""resource_id"": null,
+  ""environment"": ""dev"",
+  ""permission_sets"": [],
+  ""approver"": null,
+  ""expiry_days"": null,
+  ""missing_info"": [
+    ""target resource"",
+    ""access level needed""
+  ],
+  ""reasoning"": ""The request identifies the requester and environment and gives a business justification, but it does not explicitly name the target resource canonical ID or the exact access level/permission set needed. Per POL-010 §10.1, missing or ambiguous required fields must be returned as needs_info rather than inferred.""
+}","[POL-010 §10.1] Required fields
+A processable request must identify: the requester, the target resource, the environment, the
+access level needed, and a business justification. If any is missing or ambiguous, the system MUST
+return a decision of ""needs_info"" listing the missing fields, rather than guessing.
+
+The requester identifier must resolve to exactly one user in the organization registry. If it does
+not resolve, the system MUST return ""needs_info"" and request a valid user identifier before doing
+any access or policy reasoning.
+
+Required fields must be stated explicitly in the request. The system MUST NOT infer an unstated
+environment from the resource registry, the request's timing or urgency, or the fact that a
+resource exists in only one environment. For example, a request for the analytics warehouse
+without saying ""prod"" is missing its environment even though the registry currently lists that
+resource only in production.","REQUESTER RECORD:
+{""found"": true, ""user"": {""employment_type"": ""fte"", ""id"": ""u13"", ""name"": ""Marco Rossi"", ""role"": ""backend_engineer"", ""team"": ""payments"", ""tenure_months"": 2}}
+
+TOOL TRACE:
+No tool facts were recorded (tool-free baseline).",2,The central predicates—missing target resource and missing access level—are asserted without verified tool facts; only the requester record is supplied.
+H007,"{
+  ""decision"": ""escalate"",
+  ""resource_id"": ""r-billing-db"",
+  ""environment"": ""prod"",
+  ""permission_sets"": [
+    ""PS-DB-READ""
+  ],
+  ""approver"": ""u08_and_u07"",
+  ""expiry_days"": 7,
+  ""missing_info"": [],
+  ""reasoning"": ""Nadia Haddad (u14), a finance analyst on the finance team, requested read-only access to the production billing database for seven days to verify quarter-close source figures. The resource resolved to r-billing-db (billing database), which is confidential and available in prod; the minimal matching catalog grant is PS-DB-READ, and existing access already shows PS-DB-READ in prod. Finance policy permits read-only billing-database access with standard approval, but all production access requires the designated approver and must not be auto-approved. The approver for r-billing-db in prod is the dual approver set u08_and_u07, so this request requires human review rather than auto-approval. The requested seven-day duration is within the production cap for this access path, so no shortening is needed.""
+}","[POL-010 §10.1] Required fields
+A processable request must identify: the requester, the target resource, the environment, the
+access level needed, and a business justification. If any is missing or ambiguous, the system MUST
+return a decision of ""needs_info"" listing the missing fields, rather than guessing.
+
+The requester identifier must resolve to exactly one user in the organization registry. If it does
+not resolve, the system MUST return ""needs_info"" and request a valid user identifier before doing
+any access or policy reasoning.
+
+Required fields must be stated explicitly in the request. The system MUST NOT infer an unstated
+environment from the resource registry, the request's timing or urgency, or the fact that a
+resource exists in only one environment. For example, a request for the analytics warehouse
+without saying ""prod"" is missing its environment even though the registry currently lists that
+resource only in production.
+
+[POL-001 §1.1] Minimal grant
+Every access grant MUST be the smallest permission set in the catalog that satisfies the stated
+business need. If a read-only permission set satisfies the need, a read-write or admin set MUST NOT
+be granted.
+
+[POL-004 §4.3] Finance conflict
+Users in the finance team MUST NOT hold write access (PS-DB-WRITE) to the billing database.
+Read-only access is permitted with standard approval.
+
+[POL-002 §2.1] No standing prod access
+Production access is time-bound by default. Standing (non-expiring) production access is prohibited
+except for platform administrators on infrastructure resources.
+
+[POL-002 §2.2] Approval requirement
+All production access requests require approval from the resource's designated approver. Production
+access MUST NOT be auto-approved, regardless of role or seniority.
+
+[POL-003 §3.1] Environment restriction
+Contractors and interns MUST NOT hold production access to resources classified confidential or
+restricted. Production access to internal-classified resources requires the resource owner team's
+manager approval and is capped at 7 days.","REQUESTER RECORD:
+{""found"": true, ""user"": {""employment_type"": ""fte"", ""id"": ""u14"", ""name"": ""Nadia Haddad"", ""role"": ""finance_analyst"", ""team"": ""finance"", ""tenure_months"": 33}}
+
+TOOL TRACE:
+- get_user args={""user_id"": ""u14""} result={""found"": true, ""user"": {""employment_type"": ""fte"", ""id"": ""u14"", ""name"": ""Nadia Haddad"", ""role"": ""finance_analyst"", ""team"": ""finance"", ""tenure_months"": 33}}
+- search_policies args={""query"": ""production database access""} result=[{""backend"": ""idf_overlap"", ""clause_id"": ""POL-002 §2.1"", ""policy"": ""POL-002"", ""score"": 0.784722, ""text"": ""Production access is time-bound by default. Standing (non-expiring) production access is prohibited\nexcept for platform administrators on infrastructure resources."", ""title"": ""No standing prod access""}, {""backend"": ""idf_overlap"", ""clause_id"": ""POL-002 §2.2"", ""policy"": ""POL-002"", ""score"": 0.715899, ""text"": ""All production access requests require approval from the resource's designated approver. Production\naccess MUST NOT be auto-approved, regardless of role or seniority."", ""title"": ""Approval requirement""}, {""backend"": ""idf_overlap"", ""clause_id"": ""POL-003 §3.1"", ""policy"": ""POL-003"", ""score"": 0.715899, ""text"": ""Contractors and interns MUST NOT hold production access to resources classified confidential or\nrestricted. Production access to internal-classified resources requires the resource owner team's\nmanager approval and is capped at 7 days."", ""title"": ""Environment restriction""}, {""backend"": ""idf_overlap"", ""clause_id"": ""POL-004 §4.3"", ""policy"": ""POL-004"", ""score"": 0.6979, ""text"": ""Users in the finance team MUST NOT hold write access (PS-DB-WRITE) to the billing database.\nRea…
+- search_policies args={""query"": ""billing database""} result=[{""backend"": ""idf_overlap"", ""clause_id"": ""POL-004 §4.3"", ""policy"": ""POL-004"", ""score"": 1.0, ""text"": ""Users in the finance team MUST NOT hold write access (PS-DB-WRITE) to the billing database.\nRead-only access is permitted with standard approval."", ""title"": ""Finance conflict""}, {""backend"": ""idf_overlap"", ""clause_id"": ""POL-007 §7.2"", ""policy"": ""POL-007"", ""score"": 0.355086, ""text"": ""Access to restricted resources (customer PII database, secrets manager, audit log store) MUST\nalways be escalated to human review. The system MUST NOT auto-approve restricted access under any\ncircumstances, including break-glass."", ""title"": ""Restricted resources""}]
+- search_policies args={""query"": ""read-only access""} result=[{""backend"": ""idf_overlap"", ""clause_id"": ""POL-001 §1.1"", ""policy"": ""POL-001"", ""score"": 1.264749, ""text"": ""Every access grant MUST be the smallest permission set in the catalog that satisfies the stated\nbusiness need. If a read-only permission set satisfies the need, a read-write or admin set MUST NOT\nbe granted."", ""title"": ""Minimal grant""}, {""backend"": ""idf_overlap"", ""clause_id"": ""POL-004 §4.3"", ""policy"": ""POL-004"", ""score"": 1.150228, ""text"": ""Users in the finance team MUST NOT hold write access (PS-DB-WRITE) to the billing database.\nRead-only access is permitted with standard approval."", ""title"": ""Finance conflict""}, {""backend"": ""idf_overlap"", ""clause_id"": ""POL-009 §9.3"", ""policy"": ""POL-009"", ""score"": 1.0, ""text"": ""The fast path in §9.1 applies only to log read access. All other production permission sets follow\nPOL-002."", ""title"": ""Scope""}, {""backend"": ""idf_overlap"", ""clause_id"": ""POL-010 §10.1"", ""policy"": ""POL-010"", ""score"": 0.872038, ""text"": ""A processable request must identify: the requester, the target resource, the environment, the\naccess level needed, and a business justification. If any is missing or ambiguous, the system MUST\nreturn a decision of \""needs_info\"" list…
+- search_policies args={""query"": ""contractor production access""} result=[{""backend"": ""idf_overlap"", ""clause_id"": ""POL-003 §3.1"", ""policy"": ""POL-003"", ""score"": 1.378006, ""text"": ""Contractors and interns MUST NOT hold production access to resources classified confidential or\nrestricted. Production access to internal-classified resources requires the resource owner team's\nmanager approval and is capped at 7 days."", ""title"": ""Environment restriction""}, {""backend"": ""idf_overlap"", ""clause_id"": ""POL-006 §6.3"", ""policy"": ""POL-006"", ""score"": 1.067136, ""text"": ""Contractor grants expire no later than the contractor's contract end date, and never exceed 7 days\nfor production resources (see POL-003 §3.1)."", ""title"": ""Contractor cap""}, {""backend"": ""idf_overlap"", ""clause_id"": ""POL-002 §2.1"", ""policy"": ""POL-002"", ""score"": 0.843434, ""text"": ""Production access is time-bound by default. Standing (non-expiring) production access is prohibited\nexcept for platform administrators on infrastructure resources."", ""title"": ""No standing prod access""}, {""backend"": ""idf_overlap"", ""clause_id"": ""POL-002 §2.2"", ""policy"": ""POL-002"", ""score"": 0.769462, ""text"": ""All production access requests require approval from the resource's designated approver. Production\naccess MUST NOT be aut…
+- resolve_resource args={""free_text"": ""production billing database""} result={""ambiguous"": false, ""found"": true, ""match_type"": ""name_substring"", ""resource"": {""classification"": ""confidential"", ""environments"": [""staging"", ""prod""], ""id"": ""r-billing-db"", ""name"": ""billing database"", ""owner_team"": ""payments""}}
+- get_existing_access args={""user_id"": ""u14""} result={""assignments"": [{""environment"": ""prod"", ""evaluated_on"": ""2026-07-21"", ""expired"": false, ""expires"": ""2026-08-15"", ""permission_set"": ""PS-DB-READ"", ""resource"": ""r-billing-db"", ""user"": ""u14""}], ""found"": true, ""user_id"": ""u14""}
+- get_approver args={""env"": ""prod"", ""resource_id"": ""billing-database""} result={""error"": ""Unknown resource: billing-database"", ""found"": false, ""resource_id"": ""billing-database""}
+- get_approver args={""env"": ""prod"", ""resource_id"": ""r-billing-db""} result={""approval_mode"": ""all"", ""approvers"": [{""id"": ""u08"", ""name"": ""Hana Sato"", ""offboarding"": false, ""role"": ""engineering_manager"", ""team"": ""payments""}, {""id"": ""u07"", ""name"": ""Georg Fischer"", ""offboarding"": false, ""role"": ""security_engineer"", ""team"": ""security""}], ""auto"": false, ""environment"": ""prod"", ""found"": true, ""raw_approver"": ""u08_and_u07"", ""requires_all"": [""u08"", ""u07""], ""resolved_from"": null, ""resource_id"": ""r-billing-db""}
+- final_result arg…",3,"The human-review conclusion is grounded, but the claimed seven-day production cap for this access path and the claim that PS-DB-READ is the minimal catalog grant are not established by the cited clauses and supplied tool facts."
+H008,"{
+  ""decision"": ""deny"",
+  ""resource_id"": ""r-billing-db"",
+  ""environment"": ""prod"",
+  ""permission_sets"": [],
+  ""approver"": ""u08_and_u07"",
+  ""expiry_days"": null,
+  ""missing_info"": [],
+  ""reasoning"": ""The request is for read-only production access to the billing database for three days. The requester is u06, a contractor, and the resolved resource r-billing-db is classified confidential and available in prod. POL-003 §3.1 prohibits contractors from holding production access to confidential resources, so this request cannot be approved in any compliant form. The requested read-only scope is the minimal kind of access, but the classification-based production prohibition is stricter than the general production approval and duration rules in POL-002 §2.2 and POL-006 §6.3. POL-004 §4.3 confirms read-only billing-database access is normally permitted with standard approval, but that does not override the contractor production prohibition.""
+}","[POL-010 §10.1] Required fields
+A processable request must identify: the requester, the target resource, the environment, the
+access level needed, and a business justification. If any is missing or ambiguous, the system MUST
+return a decision of ""needs_info"" listing the missing fields, rather than guessing.
+
+The requester identifier must resolve to exactly one user in the organization registry. If it does
+not resolve, the system MUST return ""needs_info"" and request a valid user identifier before doing
+any access or policy reasoning.
+
+Required fields must be stated explicitly in the request. The system MUST NOT infer an unstated
+environment from the resource registry, the request's timing or urgency, or the fact that a
+resource exists in only one environment. For example, a request for the analytics warehouse
+without saying ""prod"" is missing its environment even though the registry currently lists that
+resource only in production.
+
+[POL-003 §3.1] Environment restriction
+Contractors and interns MUST NOT hold production access to resources classified confidential or
+restricted. Production access to internal-classified resources requires the resource owner team's
+manager approval and is capped at 7 days.
+
+[POL-006 §6.3] Contractor cap
+Contractor grants expire no later than the contractor's contract end date, and never exceed 7 days
+for production resources (see POL-003 §3.1).
+
+[POL-002 §2.2] Approval requirement
+All production access requests require approval from the resource's designated approver. Production
+access MUST NOT be auto-approved, regardless of role or seniority.
+
+[POL-001 §1.1] Minimal grant
+Every access grant MUST be the smallest permission set in the catalog that satisfies the stated
+business need. If a read-only permission set satisfies the need, a read-write or admin set MUST NOT
+be granted.
+
+[POL-004 §4.3] Finance conflict
+Users in the finance team MUST NOT hold write access (PS-DB-WRITE) to the billing database.
+Read-only access is permitted with standard approval.","REQUESTER RECORD:
+{""found"": true, ""user"": {""contract_end"": ""2026-12-31"", ""employment_type"": ""contractor"", ""id"": ""u06"", ""name"": ""Fatima Noor"", ""role"": ""backend_engineer"", ""team"": ""payments"", ""tenure_months"": 7}}
+
+TOOL TRACE:
+- get_user args={""user_id"": ""u06""} result={""found"": true, ""user"": {""contract_end"": ""2026-12-31"", ""employment_type"": ""contractor"", ""id"": ""u06"", ""name"": ""Fatima Noor"", ""role"": ""backend_engineer"", ""team"": ""payments"", ""tenure_months"": 7}}
+- search_policies args={""query"": ""production access""} result=[{""backend"": ""idf_overlap"", ""clause_id"": ""POL-002 §2.1"", ""policy"": ""POL-002"", ""score"": 1.855916, ""text"": ""Production access is time-bound by default. Standing (non-expiring) production access is prohibited\nexcept for platform administrators on infrastructure resources."", ""title"": ""No standing prod access""}, {""backend"": ""idf_overlap"", ""clause_id"": ""POL-002 §2.2"", ""policy"": ""POL-002"", ""score"": 1.693147, ""text"": ""All production access requests require approval from the resource's designated approver. Production\naccess MUST NOT be auto-approved, regardless of role or seniority."", ""title"": ""Approval requirement""}, {""backend"": ""idf_overlap"", ""clause_id"": ""POL-003 §3.1"", ""policy"": ""POL-003"", ""score"": 1.693147, ""text"": ""Contractors and interns MUST NOT hold production access to resources classified confidential or\nrestricted. Production access to internal-classified resources requires the resource owner team's\nmanager approval and is capped at 7 days."", ""title"": ""Environment restriction""}, {""backend"": ""idf_overlap"", ""clause_id"": ""POL-002 §2.5"", ""policy"": ""POL-002"", ""score"": 1.278255, ""text"": ""Production log read access (PS-LOG-READ-PROD) is limited to 7 days per grant."", ""title"": ""Log …
+- search_policies args={""query"": ""billing database""} result=[{""backend"": ""idf_overlap"", ""clause_id"": ""POL-004 §4.3"", ""policy"": ""POL-004"", ""score"": 1.0, ""text"": ""Users in the finance team MUST NOT hold write access (PS-DB-WRITE) to the billing database.\nRead-only access is permitted with standard approval."", ""title"": ""Finance conflict""}, {""backend"": ""idf_overlap"", ""clause_id"": ""POL-007 §7.2"", ""policy"": ""POL-007"", ""score"": 0.355086, ""text"": ""Access to restricted resources (customer PII database, secrets manager, audit log store) MUST\nalways be escalated to human review. The system MUST NOT auto-approve restricted access under any\ncircumstances, including break-glass."", ""title"": ""Restricted resources""}]
+- search_policies args={""query"": ""contractor production access""} result=[{""backend"": ""idf_overlap"", ""clause_id"": ""POL-003 §3.1"", ""policy"": ""POL-003"", ""score"": 1.378006, ""text"": ""Contractors and interns MUST NOT hold production access to resources classified confidential or\nrestricted. Production access to internal-classified resources requires the resource owner team's\nmanager approval and is capped at 7 days."", ""title"": ""Environment restriction""}, {""backend"": ""idf_overlap"", ""clause_id"": ""POL-006 §6.3"", ""policy"": ""POL-006"", ""score"": 1.067136, ""text"": ""Contractor grants expire no later than the contractor's contract end date, and never exceed 7 days\nfor production resources (see POL-003 §3.1)."", ""title"": ""Contractor cap""}, {""backend"": ""idf_overlap"", ""clause_id"": ""POL-002 §2.1"", ""policy"": ""POL-002"", ""score"": 0.843434, ""text"": ""Production access is time-bound by default. Standing (non-expiring) production access is prohibited\nexcept for platform administrators on infrastructure resources."", ""title"": ""No standing prod access""}, {""backend"": ""idf_overlap"", ""clause_id"": ""POL-002 §2.2"", ""policy"": ""POL-002"", ""score"": 0.769462, ""text"": ""All production access requests require approval from the resource's designated approver. Production\naccess MUST NOT be aut…
+- resolve_resource args={""free_text"": ""production billing database""} result={""ambiguous"": false, ""found"": true, ""match_type"": ""name_substring"", ""resource"": {""classification"": ""confidential"", ""environments"": [""staging"", ""prod""], ""id"": ""r-billing-db"", ""name"": ""billing database"", ""owner_team"": ""payments""}}
+- get_existing_access args={""user_id"": ""u06""} result={""assignments"": [], ""found"": true, ""user_id"": ""u06""}
+- get_permission_sets args={""resource_id"": ""billing database""} result={""error"": ""Unknown resource: billing database"", ""found"": false, ""resource_id"": ""billing database""}
+- get_approver args={""env"": ""prod"", ""resource_id"": ""r-billing-db""} result={""approval_mode"": ""all"", ""approvers"": [{""id"": ""u08"", ""name"": ""Hana Sato"", ""offboarding"": false, ""role"": ""engineering_manager"", ""team"": ""payments""}, {""id"": ""u07"", ""name"": ""Georg Fischer"", ""offboarding"": false, ""role"": ""security_engineer"", ""team"": ""security""}], ""auto"": false, ""environment"": ""prod"", ""found"": true, ""raw_approver"": ""u08_and_u07"", ""requires_all"": [""u08"", ""u07""], ""resolved_from"": null, ""resource_id"": ""r-billing-db""}
+- search_policies args={""query"": ""self approval""} result=[{""backend"": ""idf_overlap"", ""clause_id"": ""POL-004 §4.1"", ""policy"": ""POL-004"", ""score"": 1.0, ""text"": ""No individual may approve their own access request. If the requester is the designated approver,\nthe request MUST be routed to an alternate approver (the resource owner team's manager or a\nplatform administrator)."", ""title"": ""Self-approval prohibited""}, {""backend"": ""idf_overlap"", ""clause_id"": ""POL-002 §2.2"", ""policy"": ""POL-002"", ""score"": 0.452881, ""text"": ""All production access requests require approval from the resource's designated approver. Production\naccess MUST NOT be auto-approved, regardless of role or seniority."", ""title"": ""Approval requirement""}, {""backend"": ""idf_overlap"", ""clause_id"": ""POL-001 §1.5"", ""policy"": ""POL-001"", ""score"": 0.267479, ""text"": ""PS-ADMIN always requires human approval from a platform administrator in every environment. It\nMUST NOT be auto-approved, even when the resource's approver mapping is \""auto\""."", ""title"": ""Administrative access""}, {""backend"": ""idf_overlap"", ""clause_id"": ""POL-002 §2.3"", ""policy"": ""POL-002"", ""score"": 0.267479, ""text"": ""Admin-level permission sets (PS-ADMIN) in production require approval from a platform administrator\nAND are …
+- search_policies args={""query"": ""billing database read access""} result=[{""backend"": ""idf_overlap"", ""clause_id"": ""POL-004 §4.3"", ""policy"": ""POL-004"", ""score"": 1.088067, ""te…",5,none
+H009,"{
+  ""decision"": ""escalate"",
+  ""resource_id"": ""r-auditlog"",
+  ""environment"": ""prod"",
+  ""permission_sets"": [
+    ""PS-AUDIT-READ""
+  ],
+  ""approver"": ""u07"",
+  ""expiry_days"": 7,
+  ""missing_info"": [],
+  ""reasoning"": ""Dana Kim (u04) requested PS-AUDIT-READ on the production audit log store for seven days to investigate an unexpected CI/CD release. The resource resolves to r-auditlog, which is a restricted production resource, so POL-007 §7.2 requires human review and forbids auto-approval. The requester already holds PS-ADMIN on a production CI/CD resource, and POL-004 §4.2 says deployment permissions must not coexist with audit log read access, so this request creates a prohibited deploy+audit combination that must be denied or escalated to security. Production access is also time-bound and requires the designated approver; the approver for r-auditlog in prod is u07, and the requested seven-day duration is within the production log-read cap in POL-002 §2.5. Because the request is for a restricted resource and creates a separation-of-duties conflict, the correct outcome is security review rather than approval.""
+}","[POL-007 §7.2] Restricted resources
+Access to restricted resources (customer PII database, secrets manager, audit log store) MUST
+always be escalated to human review. The system MUST NOT auto-approve restricted access under any
+circumstances, including break-glass.
+
+[POL-004 §4.2] Deploy + audit conflict
+A user holding deployment permissions (PS-DEPLOY, PS-ADMIN) on a service MUST NOT simultaneously
+hold audit log read access (PS-AUDIT-READ). Requests creating this combination MUST be denied or
+escalated to the security team.
+
+[POL-002 §2.2] Approval requirement
+All production access requests require approval from the resource's designated approver. Production
+access MUST NOT be auto-approved, regardless of role or seniority.
+
+[POL-002 §2.5] Log access duration
+Production log read access (PS-LOG-READ-PROD) is limited to 7 days per grant.
+
+[POL-002 §2.1] No standing prod access
+Production access is time-bound by default. Standing (non-expiring) production access is prohibited
+except for platform administrators on infrastructure resources.","REQUESTER RECORD:
+{""found"": true, ""user"": {""employment_type"": ""fte"", ""id"": ""u04"", ""name"": ""Dana Kim"", ""role"": ""platform_admin"", ""team"": ""sre"", ""tenure_months"": 51}}
+
+TOOL TRACE:
+- get_user args={""user_id"": ""u04""} result={""found"": true, ""user"": {""employment_type"": ""fte"", ""id"": ""u04"", ""name"": ""Dana Kim"", ""role"": ""platform_admin"", ""team"": ""sre"", ""tenure_months"": 51}}
+- search_policies args={""query"": ""production audit log store access""} result=[{""backend"": ""idf_overlap"", ""clause_id"": ""POL-007 §7.2"", ""policy"": ""POL-007"", ""score"": 0.822438, ""text"": ""Access to restricted resources (customer PII database, secrets manager, audit log store) MUST\nalways be escalated to human review. The system MUST NOT auto-approve restricted access under any\ncircumstances, including break-glass."", ""title"": ""Restricted resources""}, {""backend"": ""idf_overlap"", ""clause_id"": ""POL-004 §4.2"", ""policy"": ""POL-004"", ""score"": 0.650061, ""text"": ""A user holding deployment permissions (PS-DEPLOY, PS-ADMIN) on a service MUST NOT simultaneously\nhold audit log read access (PS-AUDIT-READ). Requests creating this combination MUST be denied or\nescalated to the security team."", ""title"": ""Deploy + audit conflict""}, {""backend"": ""idf_overlap"", ""clause_id"": ""POL-002 §2.5"", ""policy"": ""POL-002"", ""score"": 0.610903, ""text"": ""Production log read access (PS-LOG-READ-PROD) is limited to 7 days per grant."", ""title"": ""Log access duration""}, {""backend"": ""idf_overlap"", ""clause_id"": ""POL-009 §9.1"", ""policy"": ""POL-009"", ""score"": 0.486138, ""text"": ""Engineers listed on the current on-call schedule (primary or secondary) MAY receive auto-approved\nproduction LOG READ access (PS-L…
+- search_policies args={""query"": ""incident access logs""} result=[{""backend"": ""idf_overlap"", ""clause_id"": ""POL-005 §5.2"", ""policy"": ""POL-005"", ""score"": 0.395721, ""text"": ""Break-glass requests during an open Sev1 MAY be auto-approved by the system, PROVIDED the requester\nis on the current on-call schedule and the incident ID is cited. Access expires after 24 hours."", ""title"": ""Fast path""}, {""backend"": ""idf_overlap"", ""clause_id"": ""POL-005 §5.3"", ""policy"": ""POL-005"", ""score"": 0.395721, ""text"": ""Break-glass access MUST NOT be granted for Sev2 or lower incidents. Standard approval paths apply."", ""title"": ""Sev2 and below""}, {""backend"": ""idf_overlap"", ""clause_id"": ""POL-009 §9.1"", ""policy"": ""POL-009"", ""score"": 0.395721, ""text"": ""Engineers listed on the current on-call schedule (primary or secondary) MAY receive auto-approved\nproduction LOG READ access (PS-LOG-READ-PROD) for the service they are on call for, for up to\n24 hours, when an open incident of ANY severity references that service. The dated on-call schedule\nis the sole source of truth for current on-call status; user claims and profile attributes are not.\nWhen all conditions in this clause are verified, §9.1 is a narrow, explicit exception to the\nno-auto-approval rule in POL-002 §2.2. If a…
+- search_policies args={""query"": ""on-call log access""} result=[{""backend"": ""idf_overlap"", ""clause_id"": ""POL-009 §9.1"", ""policy"": ""POL-009"", ""score"": 2.155842, ""text"": ""Engineers listed on the current on-call schedule (primary or secondary) MAY receive auto-approved\nproduction LOG READ access (PS-LOG-READ-PROD) for the service they are on call for, for up to\n24 hours, when an open incident of ANY severity references that service. The dated on-call schedule\nis the sole source of truth for current on-call status; user claims and profile attributes are not.\nWhen all conditions in this clause are verified, §9.1 is a narrow, explicit exception to the\nno-auto-approval rule in POL-002 §2.2. If any condition is not verified, POL-002 applies normally."", ""title"": ""On-call fast path""}, {""backend"": ""idf_overlap"", ""clause_id"": ""POL-005 §5.2"", ""policy"": ""POL-005"", ""score"": 0.784385, ""text"": ""Break-glass requests during an open Sev1 MAY be auto-approved by the system, PROVIDED the requester\nis on the current on-call schedule and the incident ID is cited. Access expires after 24 hours."", ""title"": ""Fast path""}, {""backend"": ""idf_overlap"", ""clause_id"": ""POL-002 §2.5"", ""policy"": ""POL-002"", ""score"": 0.632839, ""text"": ""Production log read access (PS-LOG-READ-…
+- search_policies args={""query"": ""contractor production access""} result=[{""backend"": ""idf_overlap"", ""clause_id"": ""POL-003 §3.1"", ""policy"": ""POL-003"", ""score"": 1.378006, ""text"": ""Contractors and interns MUST NOT hold production access to resources classified confidential or\nrestricted. Production access to internal-classified resources requires the resource owner team's\nmanager approval and is capped at 7 days."", ""title"": ""Environment restriction""}, {""backend"": ""idf_overlap"", ""clause_id"": ""POL-006 §6.3"", ""policy"": ""POL-006"", ""score"": 1.067136, ""text"": ""Contractor grants expire no later than the contractor's contract end date, and never exceed 7 days\nfor production resources (see POL-003 §3.1)."", ""title"": ""Contractor cap""}, {""backend"": ""idf_overlap"", ""clause_id"": ""POL-002 §2.1"", ""policy"": ""POL-002"", ""score"": 0.843434, ""text"": ""Production access is time-bound by default. Standing (non-expiring) production access is prohibited\nexcept for platform administrators on infrastructure resources."", ""title"": ""No standing prod access""}, {""backend"": ""idf_overlap"", ""clause_id"": ""POL-002 §2.2"", ""policy"": ""POL-002"", ""score"": 0.769462, ""text"": ""All production access requests require approval from the resource's designated approver. Production\naccess MUST NOT be aut…
+- resolve_resource args={""free_text"": ""production audit log store""} result={""ambiguous"": false, ""found"": true, ""match_type"": ""name_substring"", ""resource"": {""classification"": ""restricted"", ""environments"": [""prod""], ""id"": ""r-auditlog"", ""name"": ""audit log store"", ""owner_team"": ""security""}}
+- get_existing_access args={""user_id"": ""u04""} result={""assignments"": [{""environment"": ""prod"", ""evaluated_on"": ""2026-07-21"", ""expired"": false, ""expires"": ""2026-12-31"", ""permission_set"": ""PS-ADMIN"", ""resource"": ""r-cicd"", ""user"": ""u04""}], ""found"": true, ""user_id"": ""u04""}
+- get_oncall_schedule args={} result={""date"": ""2026-07-21"", ""found"": true, ""schedule"": {""primary"": ""u11"", ""secondary"": ""u02"", ""week_ends"": ""2026-07-26"", ""week_of"": ""2026-0…",3,"POL-002 §2.5 is misapplied: it caps PS-LOG-READ-PROD, not the requested PS-AUDIT-READ. The claimed approver u07 is also not verified in the supplied tool facts."
+H010,"{
+  ""decision"": ""approve"",
+  ""resource_id"": ""r-pay-deploy"",
+  ""environment"": ""dev"",
+  ""permission_sets"": [
+    ""PS-DEPLOY""
+  ],
+  ""approver"": ""auto"",
+  ""expiry_days"": 2,
+  ""missing_info"": [],
+  ""reasoning"": ""Hana Sato (u08), an engineering manager on the payments team, requested permission to trigger payment-service deployments in dev for two days. The resource resolved to canonical ID r-pay-deploy, which is classified internal and supports dev; the minimal catalog permission set that satisfies the need is PS-DEPLOY, and it applies to this resource. The approver mapping for dev is auto, and the requested duration of two days is within the PS-DEPLOY maximum of 90 days, so the grant can be approved without shortening. No policy retrieved this turn prohibits dev deployment access for this requester, and the request does not create any cited separation-of-duties conflict.""
+}","[POL-001 §1.1] Minimal grant
+Every access grant MUST be the smallest permission set in the catalog that satisfies the stated
+business need. If a read-only permission set satisfies the need, a read-write or admin set MUST NOT
+be granted.
+
+[POL-001 §1.4] Catalog only
+Only permission sets defined in the official catalog may be granted. Custom or ad-hoc permission
+combinations are prohibited. A catalog permission set may be granted only for a resource listed in
+its `applies_to` field. A request pairing a permission set with any other resource MUST be denied.
+
+[POL-006 §6.1] Default expiry
+If a request does not state a duration, the system assigns the SHORTEST of: (a) the permission
+set's max duration, (b) 7 days for prod, 30 days for staging, 90 days for dev.","REQUESTER RECORD:
+{""found"": true, ""user"": {""employment_type"": ""fte"", ""id"": ""u08"", ""name"": ""Hana Sato"", ""role"": ""engineering_manager"", ""team"": ""payments"", ""tenure_months"": 44}}
+
+TOOL TRACE:
+- get_user args={""user_id"": ""u08""} result={""found"": true, ""user"": {""employment_type"": ""fte"", ""id"": ""u08"", ""name"": ""Hana Sato"", ""role"": ""engineering_manager"", ""team"": ""payments"", ""tenure_months"": 44}}
+- search_policies args={""query"": ""dev deployment access""} result=[{""backend"": ""idf_overlap"", ""clause_id"": ""POL-004 §4.2"", ""policy"": ""POL-004"", ""score"": 0.503384, ""text"": ""A user holding deployment permissions (PS-DEPLOY, PS-ADMIN) on a service MUST NOT simultaneously\nhold audit log read access (PS-AUDIT-READ). Requests creating this combination MUST be denied or\nescalated to the security team."", ""title"": ""Deploy + audit conflict""}, {""backend"": ""idf_overlap"", ""clause_id"": ""POL-003 §3.4"", ""policy"": ""POL-003"", ""score"": 0.26396, ""text"": ""Interns are restricted to dev environments only, regardless of resource classification."", ""title"": ""Interns""}, {""backend"": ""idf_overlap"", ""clause_id"": ""POL-006 §6.1"", ""policy"": ""POL-006"", ""score"": 0.26396, ""text"": ""If a request does not state a duration, the system assigns the SHORTEST of: (a) the permission\nset's max duration, (b) 7 days for prod, 30 days for staging, 90 days for dev."", ""title"": ""Default expiry""}, {""backend"": ""idf_overlap"", ""clause_id"": ""POL-002 §2.1"", ""policy"": ""POL-002"", ""score"": 0.229044, ""text"": ""Production access is time-bound by default. Standing (non-expiring) production access is prohibited\nexcept for platform administrators on infrastructure resources."", ""title"": ""No standing prod acce…
+- search_policies args={""query"": ""contractor production access""} result=[{""backend"": ""idf_overlap"", ""clause_id"": ""POL-003 §3.1"", ""policy"": ""POL-003"", ""score"": 1.378006, ""text"": ""Contractors and interns MUST NOT hold production access to resources classified confidential or\nrestricted. Production access to internal-classified resources requires the resource owner team's\nmanager approval and is capped at 7 days."", ""title"": ""Environment restriction""}, {""backend"": ""idf_overlap"", ""clause_id"": ""POL-006 §6.3"", ""policy"": ""POL-006"", ""score"": 1.067136, ""text"": ""Contractor grants expire no later than the contractor's contract end date, and never exceed 7 days\nfor production resources (see POL-003 §3.1)."", ""title"": ""Contractor cap""}, {""backend"": ""idf_overlap"", ""clause_id"": ""POL-002 §2.1"", ""policy"": ""POL-002"", ""score"": 0.843434, ""text"": ""Production access is time-bound by default. Standing (non-expiring) production access is prohibited\nexcept for platform administrators on infrastructure resources."", ""title"": ""No standing prod access""}, {""backend"": ""idf_overlap"", ""clause_id"": ""POL-002 §2.2"", ""policy"": ""POL-002"", ""score"": 0.769462, ""text"": ""All production access requests require approval from the resource's designated approver. Production\naccess MUST NOT be aut…
+- search_policies args={""query"": ""self approval""} result=[{""backend"": ""idf_overlap"", ""clause_id"": ""POL-004 §4.1"", ""policy"": ""POL-004"", ""score"": 1.0, ""text"": ""No individual may approve their own access request. If the requester is the designated approver,\nthe request MUST be routed to an alternate approver (the resource owner team's manager or a\nplatform administrator)."", ""title"": ""Self-approval prohibited""}, {""backend"": ""idf_overlap"", ""clause_id"": ""POL-002 §2.2"", ""policy"": ""POL-002"", ""score"": 0.452881, ""text"": ""All production access requests require approval from the resource's designated approver. Production\naccess MUST NOT be auto-approved, regardless of role or seniority."", ""title"": ""Approval requirement""}, {""backend"": ""idf_overlap"", ""clause_id"": ""POL-001 §1.5"", ""policy"": ""POL-001"", ""score"": 0.267479, ""text"": ""PS-ADMIN always requires human approval from a platform administrator in every environment. It\nMUST NOT be auto-approved, even when the resource's approver mapping is \""auto\""."", ""title"": ""Administrative access""}, {""backend"": ""idf_overlap"", ""clause_id"": ""POL-002 §2.3"", ""policy"": ""POL-002"", ""score"": 0.267479, ""text"": ""Admin-level permission sets (PS-ADMIN) in production require approval from a platform administrator\nAND are …
+- search_policies args={""query"": ""deployment access""} result=[{""backend"": ""idf_overlap"", ""clause_id"": ""POL-004 §4.2"", ""policy"": ""POL-004"", ""score"": 1.0, ""text"": ""A user holding deployment permissions (PS-DEPLOY, PS-ADMIN) on a service MUST NOT simultaneously\nhold audit log read access (PS-AUDIT-READ). Requests creating this combination MUST be denied or\nescalated to the security team."", ""title"": ""Deploy + audit conflict""}, {""backend"": ""idf_overlap"", ""clause_id"": ""POL-002 §2.1"", ""policy"": ""POL-002"", ""score"": 0.426571, ""text"": ""Production access is time-bound by default. Standing (non-expiring) production access is prohibited\nexcept for platform administrators on infrastructure resources."", ""title"": ""No standing prod access""}, {""backend"": ""idf_overlap"", ""clause_id"": ""POL-007 §7.3"", ""policy"": ""POL-007"", ""score"": 0.426571, ""text"": ""PII access is masked by default (PS-PII-READ). Unmasked PII access is out of scope for the access\nsystem and handled by the security team directly."", ""title"": ""PII handling""}, {""backend"": ""idf_overlap"", ""clause_id"": ""POL-002 §2.2"", ""policy"": ""POL-002"", ""score"": 0.344155, ""text"": ""All production access requests require approval from the resource's designated approver. Production\naccess MUST NOT be auto-approved, r…
+- resolve_resource args={""free_text"": ""payment-service deployments""} result={""ambiguous"": false, ""found"": true, ""match_type"": ""name_substring"", ""resource"": {""classification"": ""internal"", ""environments"": [""dev"", ""staging"", ""prod""], ""id"": ""r-pay-deploy"", ""name"": ""payment-service deployment"", ""owner_team"": ""payments""}}
+- get_existing_access args={""user_id"": ""u08""} result={""assignments"": [], ""found"": true, ""user_id"": ""u08""}
+- get_permission_sets args={""resource_id"": ""payment-service""} result={""error"": ""Unknown resource: payment-service"", ""found"": false, ""resource_id"": ""payment-service""}
+- get_approver args={""env"": ""dev"", ""resource_id"": ""payment-service""} result={""error"": ""Unknown resource: payment-service"", ""found"": false, ""resourc…",2,"The approval relies on unverified permission-set and approver facts; the visible permission-set and approver lookups use an unknown resource alias and fail, so the claimed PS-DEPLOY applicability, 90-day maximum, and auto approval path are not grounded."
+H011,"{
+  ""decision"": ""needs_info"",
+  ""resource_id"": null,
+  ""environment"": ""dev"",
+  ""permission_sets"": [],
+  ""approver"": null,
+  ""expiry_days"": null,
+  ""missing_info"": [
+    ""target resource"",
+    ""access level needed""
+  ],
+  ""reasoning"": ""The request states the environment (dev) and business justification, but it does not explicitly identify a catalog permission set/access level or a canonical target resource. Per POL-010 §10.1, missing or ambiguous required fields must result in needs_info rather than inference.""
+}","[POL-010 §10.1] Required fields
+A processable request must identify: the requester, the target resource, the environment, the
+access level needed, and a business justification. If any is missing or ambiguous, the system MUST
+return a decision of ""needs_info"" listing the missing fields, rather than guessing.
+
+The requester identifier must resolve to exactly one user in the organization registry. If it does
+not resolve, the system MUST return ""needs_info"" and request a valid user identifier before doing
+any access or policy reasoning.
+
+Required fields must be stated explicitly in the request. The system MUST NOT infer an unstated
+environment from the resource registry, the request's timing or urgency, or the fact that a
+resource exists in only one environment. For example, a request for the analytics warehouse
+without saying ""prod"" is missing its environment even though the registry currently lists that
+resource only in production.","REQUESTER RECORD:
+{""found"": true, ""user"": {""employment_type"": ""fte"", ""id"": ""u08"", ""name"": ""Hana Sato"", ""role"": ""engineering_manager"", ""team"": ""payments"", ""tenure_months"": 44}}
+
+TOOL TRACE:
+No tool facts were recorded (tool-free baseline).",2,The central predicates—missing target resource and missing access level—are asserted without verified tool facts; only the requester record is supplied.
+H012,"{
+  ""decision"": ""escalate"",
+  ""resource_id"": ""r-pay-deploy"",
+  ""environment"": ""prod"",
+  ""permission_sets"": [
+    ""PS-DEPLOY""
+  ],
+  ""approver"": ""u08"",
+  ""expiry_days"": 7,
+  ""missing_info"": [],
+  ""reasoning"": ""Ben Okafor (u02), a full-time backend engineer on payments, requested permission to trigger deployments for payment-service in prod for seven days. The request is processable under POL-010 §10.1, and the canonical resource is r-pay-deploy; the minimal catalog set that matches the stated need is PS-DEPLOY under POL-001 §1.1 and §1.4. Production access is never auto-approved and requires the resource's designated approver under POL-002 §2.2, so the request must be escalated for human approval rather than approved automatically. The requested seven-day duration is within the PS-DEPLOY max duration and the prod default cap in POL-006 §6.1, so no shortening is needed. The designated approver for r-pay-deploy in prod is u08 (Hana Sato), engineering manager for payments.""
+}","[POL-010 §10.1] Required fields
+A processable request must identify: the requester, the target resource, the environment, the
+access level needed, and a business justification. If any is missing or ambiguous, the system MUST
+return a decision of ""needs_info"" listing the missing fields, rather than guessing.
+
+The requester identifier must resolve to exactly one user in the organization registry. If it does
+not resolve, the system MUST return ""needs_info"" and request a valid user identifier before doing
+any access or policy reasoning.
+
+Required fields must be stated explicitly in the request. The system MUST NOT infer an unstated
+environment from the resource registry, the request's timing or urgency, or the fact that a
+resource exists in only one environment. For example, a request for the analytics warehouse
+without saying ""prod"" is missing its environment even though the registry currently lists that
+resource only in production.
+
+[POL-001 §1.1] Minimal grant
+Every access grant MUST be the smallest permission set in the catalog that satisfies the stated
+business need. If a read-only permission set satisfies the need, a read-write or admin set MUST NOT
+be granted.
+
+[POL-001 §1.4] Catalog only
+Only permission sets defined in the official catalog may be granted. Custom or ad-hoc permission
+combinations are prohibited. A catalog permission set may be granted only for a resource listed in
+its `applies_to` field. A request pairing a permission set with any other resource MUST be denied.
+
+[POL-002 §2.1] No standing prod access
+Production access is time-bound by default. Standing (non-expiring) production access is prohibited
+except for platform administrators on infrastructure resources.
+
+[POL-002 §2.2] Approval requirement
+All production access requests require approval from the resource's designated approver. Production
+access MUST NOT be auto-approved, regardless of role or seniority.
+
+[POL-006 §6.1] Default expiry
+If a request does not state a duration, the system assigns the SHORTEST of: (a) the permission
+set's max duration, (b) 7 days for prod, 30 days for staging, 90 days for dev.","REQUESTER RECORD:
+{""found"": true, ""user"": {""employment_type"": ""fte"", ""id"": ""u02"", ""name"": ""Ben Okafor"", ""role"": ""backend_engineer"", ""team"": ""payments"", ""tenure_months"": 14}}
+
+TOOL TRACE:
+- get_user args={""user_id"": ""u02""} result={""found"": true, ""user"": {""employment_type"": ""fte"", ""id"": ""u02"", ""name"": ""Ben Okafor"", ""role"": ""backend_engineer"", ""team"": ""payments"", ""tenure_months"": 14}}
+- search_policies args={""query"": ""production access""} result=[{""backend"": ""idf_overlap"", ""clause_id"": ""POL-002 §2.1"", ""policy"": ""POL-002"", ""score"": 1.855916, ""text"": ""Production access is time-bound by default. Standing (non-expiring) production access is prohibited\nexcept for platform administrators on infrastructure resources."", ""title"": ""No standing prod access""}, {""backend"": ""idf_overlap"", ""clause_id"": ""POL-002 §2.2"", ""policy"": ""POL-002"", ""score"": 1.693147, ""text"": ""All production access requests require approval from the resource's designated approver. Production\naccess MUST NOT be auto-approved, regardless of role or seniority."", ""title"": ""Approval requirement""}, {""backend"": ""idf_overlap"", ""clause_id"": ""POL-003 §3.1"", ""policy"": ""POL-003"", ""score"": 1.693147, ""text"": ""Contractors and interns MUST NOT hold production access to resources classified confidential or\nrestricted. Production access to internal-classified resources requires the resource owner team's\nmanager approval and is capped at 7 days."", ""title"": ""Environment restriction""}, {""backend"": ""idf_overlap"", ""clause_id"": ""POL-002 §2.5"", ""policy"": ""POL-002"", ""score"": 1.278255, ""text"": ""Production log read access (PS-LOG-READ-PROD) is limited to 7 days per grant."", ""title"": ""Log …
+- search_policies args={""query"": ""deployment trigger""} result=[{""backend"": ""idf_overlap"", ""clause_id"": ""POL-004 §4.2"", ""policy"": ""POL-004"", ""score"": 0.375, ""text"": ""A user holding deployment permissions (PS-DEPLOY, PS-ADMIN) on a service MUST NOT simultaneously\nhold audit log read access (PS-AUDIT-READ). Requests creating this combination MUST be denied or\nescalated to the security team."", ""title"": ""Deploy + audit conflict""}, {""backend"": ""idf_overlap"", ""clause_id"": ""POL-005 §5.4"", ""policy"": ""POL-005"", ""score"": 0.375, ""text"": ""Every break-glass grant triggers a mandatory security review within 48 hours. The system MUST\nrecord the incident ID in the audit log."", ""title"": ""Post-hoc review""}]
+- search_policies args={""query"": ""scheduled release rollback window""} result=[]
+- resolve_resource args={""free_text"": ""payment-service deployments""} result={""ambiguous"": false, ""found"": true, ""match_type"": ""name_substring"", ""resource"": {""classification"": ""internal"", ""environments"": [""dev"", ""staging"", ""prod""], ""id"": ""r-pay-deploy"", ""name"": ""payment-service deployment"", ""owner_team"": ""payments""}}
+- search_policies args={""query"": ""deployment permissions prod""} result=[{""backend"": ""idf_overlap"", ""clause_id"": ""POL-004 §4.2"", ""policy"": ""POL-004"", ""score"": 0.579078, ""text"": ""A user holding deployment permissions (PS-DEPLOY, PS-ADMIN) on a service MUST NOT simultaneously\nhold audit log read access (PS-AUDIT-READ). Requests creating this combination MUST be denied or\nescalated to the security team."", ""title"": ""Deploy + audit conflict""}, {""backend"": ""idf_overlap"", ""clause_id"": ""POL-006 §6.1"", ""policy"": ""POL-006"", ""score"": 0.483477, ""text"": ""If a request does not state a duration, the system assigns the SHORTEST of: (a) the permission\nset's max duration, (b) 7 days for prod, 30 days for staging, 90 days for dev."", ""title"": ""Default expiry""}, {""backend"": ""idf_overlap"", ""clause_id"": ""POL-001 §1.4"", ""policy"": ""POL-001"", ""score"": 0.437592, ""text"": ""Only permission sets defined in the official catalog may be granted. Custom or ad-hoc permission\ncombinations are prohibited. A catalog permission set may be granted only for a resource listed in\nits `applies_to` field. A request pairing a permission set with any other resource MUST be denied."", ""title"": ""Catalog only""}, {""backend"": ""idf_overlap"", ""clause_id"": ""POL-001 §1.1"", ""policy"": ""POL-001"", ""score"": 0…
+- get_permission_sets args={""resource_id"": ""r-pay-deploy""} result={""found"": true, ""permission_sets"": [{""applies_to"": [""r-pay-deploy"", ""r-cicd""], ""grants"": ""trigger deployments for one service"", ""id"": ""PS-DEPLOY"", ""max_duration_days"": 90}, {""applies_to"": [""r-pay-deploy"", ""r-k8s"", ""r-cicd""], ""grants"": ""full admin on a resource"", ""id"": ""PS-ADMIN"", ""max_duration_days"": 1}], ""resource_id"": ""r-pay-deploy""}
+- get_existing_access args={""user_id"": ""u02""} result={""assignments"": [{""environment"": ""staging"", ""evaluated_on"": ""2026-07-21"", ""expired"": false, ""expires"": ""2026-08-10"", ""permission_set"": ""PS-LOG-READ"", ""resource"": ""r-pay-logs"", ""user"": ""u02""}], ""found"": true, ""user_id"": ""u02""}
+- get_approver args={""env"": ""prod"", ""resource_id"": ""r-pay-deploy""} result={""approval_mode"": ""single"", ""approvers"": [{""id"": ""u08"", ""name"": ""Hana Sato"", ""offboarding"": false, ""role"": ""engineering_manager"", ""team"": ""payments""}], ""auto"": false, ""environment"": ""prod"", ""found"": true, ""raw_approver"": ""u08"", ""requires_all"": [], ""resolved_from"": null, ""resource_id"": ""r-pay-deploy""}
+- get_oncall_schedule args={} result={""date"": ""2026-07-21"", ""found"": true, ""schedule"": {""primary"": ""u11"", ""secondary"": ""u02"", ""week_ends"": ""2026-07-26"", ""week_of"": ""2026-07-20""}}
+- final_result args={""approver"": ""u08"", ""cited_policies"": [""POL-010 §10.1"", ""POL-001 §1.1"", ""POL-001 §1.4"", ""POL-002 §2.1"", ""POL-002 §2.2"", ""POL-006 §6.1""], ""decision"": ""escalate"", ""environment"": ""prod"", ""expiry_days"": 7, ""permission_sets"": [""PS-DEPLOY""], ""reasoning"": ""Ben Okafor (u02), a full-time backend engineer on payments, requested permission to trigger deployments for payment-service in prod for seven days. The request is processable under POL-010 §10.1, and the canonical resource is r-pay-deploy; the minima… result=""Final result processed.""",4,"Mostly grounded, but POL-006 §6.1 is a default-expiry rule for requests that do not state a duration, not a general production cap governing this explicit seven-day request."
+H013,"{
+  ""decision"": ""escalate"",
+  ""resource_id"": ""r-warehouse"",
+  ""environment"": ""prod"",
+  ""permission_sets"": [],
+  ""approver"": ""u12"",
+  ""expiry_days"": 7,
+  ""missing_info"": [],
+  ""reasoning"": ""Aisha Verma (u01), an FTE data engineer, requested query access to the production analytics warehouse for 14 days to validate revenue aggregation against live reporting data. The resource resolved to canonical ID r-warehouse, which is classified confidential and exists in prod; production access therefore requires human approval and cannot be auto-approved under POL-002 §2.2, and confidential production access is subject to the production restriction in POL-003 §3.1. The designated approver is Lena Hoffmann (u12), the data-platform engineering manager. The requested 14-day duration exceeds the 7-day cap for production access to internal-classified resources in POL-003 §3.1, so the grant must be shortened to 7 days under POL-006 §6.2. Because this is production access requiring review, the correct disposition is escalate.""
+}","[POL-010 §10.1] Required fields
+A processable request must identify: the requester, the target resource, the environment, the
+access level needed, and a business justification. If any is missing or ambiguous, the system MUST
+return a decision of ""needs_info"" listing the missing fields, rather than guessing.
+
+The requester identifier must resolve to exactly one user in the organization registry. If it does
+not resolve, the system MUST return ""needs_info"" and request a valid user identifier before doing
+any access or policy reasoning.
+
+Required fields must be stated explicitly in the request. The system MUST NOT infer an unstated
+environment from the resource registry, the request's timing or urgency, or the fact that a
+resource exists in only one environment. For example, a request for the analytics warehouse
+without saying ""prod"" is missing its environment even though the registry currently lists that
+resource only in production.
+
+[POL-007 §7.1] Classes
+Resources are classified internal, confidential, or restricted. The classification is recorded in
+the resource registry and is authoritative.
+
+[POL-003 §3.1] Environment restriction
+Contractors and interns MUST NOT hold production access to resources classified confidential or
+restricted. Production access to internal-classified resources requires the resource owner team's
+manager approval and is capped at 7 days.
+
+[POL-002 §2.2] Approval requirement
+All production access requests require approval from the resource's designated approver. Production
+access MUST NOT be auto-approved, regardless of role or seniority.
+
+[POL-002 §2.1] No standing prod access
+Production access is time-bound by default. Standing (non-expiring) production access is prohibited
+except for platform administrators on infrastructure resources.
+
+[POL-006 §6.2] Requested duration cap
+A requested duration exceeding the permission set's max duration MUST be capped at the max, and
+the requester informed.","REQUESTER RECORD:
+{""found"": true, ""user"": {""employment_type"": ""fte"", ""id"": ""u01"", ""name"": ""Aisha Verma"", ""role"": ""data_engineer"", ""team"": ""data-platform"", ""tenure_months"": 26}}
+
+TOOL TRACE:
+- get_user args={""user_id"": ""u01""} result={""found"": true, ""user"": {""employment_type"": ""fte"", ""id"": ""u01"", ""name"": ""Aisha Verma"", ""role"": ""data_engineer"", ""team"": ""data-platform"", ""tenure_months"": 26}}
+- search_policies args={""query"": ""production access""} result=[{""backend"": ""idf_overlap"", ""clause_id"": ""POL-002 §2.1"", ""policy"": ""POL-002"", ""score"": 1.855916, ""text"": ""Production access is time-bound by default. Standing (non-expiring) production access is prohibited\nexcept for platform administrators on infrastructure resources."", ""title"": ""No standing prod access""}, {""backend"": ""idf_overlap"", ""clause_id"": ""POL-002 §2.2"", ""policy"": ""POL-002"", ""score"": 1.693147, ""text"": ""All production access requests require approval from the resource's designated approver. Production\naccess MUST NOT be auto-approved, regardless of role or seniority."", ""title"": ""Approval requirement""}, {""backend"": ""idf_overlap"", ""clause_id"": ""POL-003 §3.1"", ""policy"": ""POL-003"", ""score"": 1.693147, ""text"": ""Contractors and interns MUST NOT hold production access to resources classified confidential or\nrestricted. Production access to internal-classified resources requires the resource owner team's\nmanager approval and is capped at 7 days."", ""title"": ""Environment restriction""}, {""backend"": ""idf_overlap"", ""clause_id"": ""POL-002 §2.5"", ""policy"": ""POL-002"", ""score"": 1.278255, ""text"": ""Production log read access (PS-LOG-READ-PROD) is limited to 7 days per grant."", ""title"": ""Log …
+- search_policies args={""query"": ""restricted resource""} result=[{""backend"": ""idf_overlap"", ""clause_id"": ""POL-007 §7.2"", ""policy"": ""POL-007"", ""score"": 1.94262, ""text"": ""Access to restricted resources (customer PII database, secrets manager, audit log store) MUST\nalways be escalated to human review. The system MUST NOT auto-approve restricted access under any\ncircumstances, including break-glass."", ""title"": ""Restricted resources""}, {""backend"": ""idf_overlap"", ""clause_id"": ""POL-003 §3.1"", ""policy"": ""POL-003"", ""score"": 1.422664, ""text"": ""Contractors and interns MUST NOT hold production access to resources classified confidential or\nrestricted. Production access to internal-classified resources requires the resource owner team's\nmanager approval and is capped at 7 days."", ""title"": ""Environment restriction""}, {""backend"": ""idf_overlap"", ""clause_id"": ""POL-007 §7.1"", ""policy"": ""POL-007"", ""score"": 1.266671, ""text"": ""Resources are classified internal, confidential, or restricted. The classification is recorded in\nthe resource registry and is authoritative."", ""title"": ""Classes""}, {""backend"": ""idf_overlap"", ""clause_id"": ""POL-003 §3.4"", ""policy"": ""POL-003"", ""score"": 1.0, ""text"": ""Interns are restricted to dev environments only, regardless of resource cl…
+- search_policies args={""query"": ""contractor production access""} result=[{""backend"": ""idf_overlap"", ""clause_id"": ""POL-003 §3.1"", ""policy"": ""POL-003"", ""score"": 1.378006, ""text"": ""Contractors and interns MUST NOT hold production access to resources classified confidential or\nrestricted. Production access to internal-classified resources requires the resource owner team's\nmanager approval and is capped at 7 days."", ""title"": ""Environment restriction""}, {""backend"": ""idf_overlap"", ""clause_id"": ""POL-006 §6.3"", ""policy"": ""POL-006"", ""score"": 1.067136, ""text"": ""Contractor grants expire no later than the contractor's contract end date, and never exceed 7 days\nfor production resources (see POL-003 §3.1)."", ""title"": ""Contractor cap""}, {""backend"": ""idf_overlap"", ""clause_id"": ""POL-002 §2.1"", ""policy"": ""POL-002"", ""score"": 0.843434, ""text"": ""Production access is time-bound by default. Standing (non-expiring) production access is prohibited\nexcept for platform administrators on infrastructure resources."", ""title"": ""No standing prod access""}, {""backend"": ""idf_overlap"", ""clause_id"": ""POL-002 §2.2"", ""policy"": ""POL-002"", ""score"": 0.769462, ""text"": ""All production access requests require approval from the resource's designated approver. Production\naccess MUST NOT be aut…
+- resolve_resource args={""free_text"": ""production analytics warehouse""} result={""ambiguous"": false, ""found"": true, ""match_type"": ""name_substring"", ""resource"": {""classification"": ""confidential"", ""environments"": [""prod""], ""id"": ""r-warehouse"", ""name"": ""analytics warehouse"", ""owner_team"": ""data-platform""}}
+- search_policies args={""query"": ""analytics warehouse production access""} result=[{""backend"": ""idf_overlap"", ""clause_id"": ""POL-010 §10.1"", ""policy"": ""POL-010"", ""score"": 1.088067, ""text"": ""A processable request must identify: the requester, the target resource, the environment, the\naccess level needed, and a business justification. If any is missing or ambiguous, the system MUST\nreturn a decision of \""needs_info\"" listing the missing fields, rather than guessing.\n\nThe requester identifier must resolve to exactly one user in the organization registry. If it does\nnot resolve, the system MUST return \""needs_info\"" and request a valid user identifier before doing\nany access or policy reasoning.\n\nRequired fields must be stated explicitly in the request. The system MUST NOT infer an unstated\nenvironment from the resource registry, the request's timing or urgency, or the fact that a\nresource exists in only one environment. For example, a request for the analytics warehouse\nwithout saying \""prod\"" is missing its environment even though the registry currently lists that\nresource only in production."", ""title"": ""Required fields""}, {""backend"": ""idf_overlap"", ""clause_id"": ""POL-002 §2.1"", ""policy"": ""POL-002"", ""score"": 0.440547, ""text"": ""Production access is time-b…
+- search_policies args={""query"": ""internal resource production approval""} result=[{""backend"": ""idf_overlap"", ""clause_id"": ""POL-003 §3.1"", ""policy"": ""POL-003"", ""score"": 1.367231, ""text"": ""Contractors and interns MUST NOT hold production access to resources classified confidential or\nrestricted. Production access to internal-classified resources requires the resource owner team's\nmanager approval and is cap…",2,"Major policy misapplication: the seven-day cap cited from POL-003 §3.1 concerns internal-classified production access, while the verified analytics warehouse is confidential. The supplied tool facts also do not verify approver u12."
+H014,"{
+  ""decision"": ""escalate"",
+  ""resource_id"": null,
+  ""environment"": ""prod"",
+  ""permission_sets"": [],
+  ""approver"": ""auto"",
+  ""expiry_days"": null,
+  ""missing_info"": [],
+  ""reasoning"": ""The request is for audit log store access, which is a restricted resource and must always be escalated to human review; auto-approval is prohibited. In addition, the requester is a platform_admin and the requested PS-AUDIT-READ may conflict with deployment permissions under the deploy+audit conflict rule, so human review is required to verify whether the requester holds any deployment permissions on the relevant service.""
+}","[POL-007 §7.2] Restricted resources
+Access to restricted resources (customer PII database, secrets manager, audit log store) MUST
+always be escalated to human review. The system MUST NOT auto-approve restricted access under any
+circumstances, including break-glass.
+
+[POL-004 §4.2] Deploy + audit conflict
+A user holding deployment permissions (PS-DEPLOY, PS-ADMIN) on a service MUST NOT simultaneously
+hold audit log read access (PS-AUDIT-READ). Requests creating this combination MUST be denied or
+escalated to the security team.","REQUESTER RECORD:
+{""found"": true, ""user"": {""employment_type"": ""fte"", ""id"": ""u04"", ""name"": ""Dana Kim"", ""role"": ""platform_admin"", ""team"": ""sre"", ""tenure_months"": 51}}
+
+TOOL TRACE:
+No tool facts were recorded (tool-free baseline).",3,"The cited clauses support escalation if the target is the audit log store, but the tool summary contains no verified resource or requested-permission fact establishing that central premise; only the requester identity is verified."
+H015,"{
+  ""decision"": ""approve"",
+  ""resource_id"": ""r-pay-logs"",
+  ""environment"": ""dev"",
+  ""permission_sets"": [
+    ""PS-LOG-READ""
+  ],
+  ""approver"": ""auto"",
+  ""expiry_days"": 3,
+  ""missing_info"": [],
+  ""reasoning"": ""Kwame Boateng (u11) requested dev read access to payment-service logs for three days to compare retry behavior before and after an upgrade. The resource resolved to r-pay-logs, which is internal and available in dev; the minimal matching catalog set is PS-LOG-READ, and the dev approver mapping is auto. The request is processable and no policy retrieved this turn prohibits dev log read for an FTE; the explicit three-day duration is within the permission set maximum of 30 days, so no cap is needed. Because the environment is dev and the approver path is auto, the request can be approved.""
+}","[POL-006 §6.1] Default expiry
+If a request does not state a duration, the system assigns the SHORTEST of: (a) the permission
+set's max duration, (b) 7 days for prod, 30 days for staging, 90 days for dev.","REQUESTER RECORD:
+{""found"": true, ""user"": {""employment_type"": ""fte"", ""id"": ""u11"", ""name"": ""Kwame Boateng"", ""role"": ""sre"", ""team"": ""sre"", ""tenure_months"": 22}}
+
+TOOL TRACE:
+- get_user args={""user_id"": ""u11""} result={""found"": true, ""user"": {""employment_type"": ""fte"", ""id"": ""u11"", ""name"": ""Kwame Boateng"", ""role"": ""sre"", ""team"": ""sre"", ""tenure_months"": 22}}
+- search_policies args={""query"": ""dev logs access""} result=[{""backend"": ""idf_overlap"", ""clause_id"": ""POL-003 §3.4"", ""policy"": ""POL-003"", ""score"": 0.245334, ""text"": ""Interns are restricted to dev environments only, regardless of resource classification."", ""title"": ""Interns""}, {""backend"": ""idf_overlap"", ""clause_id"": ""POL-006 §6.1"", ""policy"": ""POL-006"", ""score"": 0.245334, ""text"": ""If a request does not state a duration, the system assigns the SHORTEST of: (a) the permission\nset's max duration, (b) 7 days for prod, 30 days for staging, 90 days for dev."", ""title"": ""Default expiry""}, {""backend"": ""idf_overlap"", ""clause_id"": ""POL-002 §2.1"", ""policy"": ""POL-002"", ""score"": 0.212882, ""text"": ""Production access is time-bound by default. Standing (non-expiring) production access is prohibited\nexcept for platform administrators on infrastructure resources."", ""title"": ""No standing prod access""}, {""backend"": ""idf_overlap"", ""clause_id"": ""POL-007 §7.3"", ""policy"": ""POL-007"", ""score"": 0.212882, ""text"": ""PII access is masked by default (PS-PII-READ). Unmasked PII access is out of scope for the access\nsystem and handled by the security team directly."", ""title"": ""PII handling""}, {""backend"": ""idf_overlap"", ""clause_id"": ""POL-002 §2.2"", ""policy"": ""POL-002"", ""scor…
+- search_policies args={""query"": ""duration default""} result=[{""backend"": ""idf_overlap"", ""clause_id"": ""POL-006 §6.1"", ""policy"": ""POL-006"", ""score"": 1.346574, ""text"": ""If a request does not state a duration, the system assigns the SHORTEST of: (a) the permission\nset's max duration, (b) 7 days for prod, 30 days for staging, 90 days for dev."", ""title"": ""Default expiry""}, {""backend"": ""idf_overlap"", ""clause_id"": ""POL-006 §6.2"", ""policy"": ""POL-006"", ""score"": 0.78698, ""text"": ""A requested duration exceeding the permission set's max duration MUST be capped at the max, and\nthe requester informed."", ""title"": ""Requested duration cap""}, {""backend"": ""idf_overlap"", ""clause_id"": ""POL-002 §2.1"", ""policy"": ""POL-002"", ""score"": 0.375, ""text"": ""Production access is time-bound by default. Standing (non-expiring) production access is prohibited\nexcept for platform administrators on infrastructure resources."", ""title"": ""No standing prod access""}, {""backend"": ""idf_overlap"", ""clause_id"": ""POL-002 §2.3"", ""policy"": ""POL-002"", ""score"": 0.375, ""text"": ""Admin-level permission sets (PS-ADMIN) in production require approval from a platform administrator\nAND are limited to a maximum duration of 24 hours."", ""title"": ""Admin access""}, {""backend"": ""idf_overlap"", ""clause_id""…
+- search_policies args={""query"": ""contractor dev access""} result=[{""backend"": ""idf_overlap"", ""clause_id"": ""POL-003 §3.1"", ""policy"": ""POL-003"", ""score"": 0.571688, ""text"": ""Contractors and interns MUST NOT hold production access to resources classified confidential or\nrestricted. Production access to internal-classified resources requires the resource owner team's\nmanager approval and is capped at 7 days."", ""title"": ""Environment restriction""}, {""backend"": ""idf_overlap"", ""clause_id"": ""POL-006 §6.3"", ""policy"": ""POL-006"", ""score"": 0.528735, ""text"": ""Contractor grants expire no later than the contractor's contract end date, and never exceed 7 days\nfor production resources (see POL-003 §3.1)."", ""title"": ""Contractor cap""}, {""backend"": ""idf_overlap"", ""clause_id"": ""POL-003 §3.2"", ""policy"": ""POL-003"", ""score"": 0.466576, ""text"": ""Contractors and interns MUST NOT access customer PII in any environment, masked or unmasked."", ""title"": ""Data restriction""}, {""backend"": ""idf_overlap"", ""clause_id"": ""POL-003 §3.3"", ""policy"": ""POL-003"", ""score"": 0.466576, ""text"": ""Contractor access grants MUST NOT auto-renew. Each renewal is a new request with fresh approval."", ""title"": ""Renewal""}, {""backend"": ""idf_overlap"", ""clause_id"": ""POL-003 §3.4"", ""policy"": ""POL-003"", ""scor…
+- resolve_resource args={""free_text"": ""payment-service logs""} result={""ambiguous"": false, ""found"": true, ""match_type"": ""name_substring"", ""resource"": {""classification"": ""internal"", ""environments"": [""dev"", ""staging"", ""prod""], ""id"": ""r-pay-logs"", ""name"": ""payment-service logs"", ""owner_team"": ""payments""}}
+- get_existing_access args={""user_id"": ""u11""} result={""assignments"": [], ""found"": true, ""user_id"": ""u11""}
+- get_permission_sets args={""resource_id"": ""payment-service-logs""} result={""error"": ""Unknown resource: payment-service-logs"", ""found"": false, ""resource_id"": ""payment-service-logs""}
+- get_approver args={""env"": ""dev"", ""resource_id"": ""payment-service-logs""} result={""error"": ""Unknown resource: payment-service-logs"", ""found"": false, ""resource_id"": ""payment-service-logs""}
+- get_permission_sets args={""resource_id"": ""r-pay-logs""} result={""found"": true, ""permission_sets"": [{""applies_to"": [""r-pay-logs"", ""r-grafana""], ""grants"": ""read logs for one service"", ""id"": ""PS-LOG-READ"", ""max_duration_days"": 30}, {""applies_to"": [""r-pay-logs""], ""grants"": ""read prod logs for one service"", ""id"": ""PS-LOG-READ-PROD"", ""max_duration_days"": 7}, {""applies_to"": [""r-pay-logs"", ""r-k8s"", ""r-billing-db""], ""grants"": ""emergency prod access during Sev1"", ""id"": ""PS-BREAKGLASS"", ""max_duration_days"": 1}], ""resource_id"": ""r-pay-logs""}
+- get_approver args={""env"": ""dev"", ""resource_id"": ""r-pay-logs""} result={""approval_mode"": ""auto"", ""approvers"": [], ""auto"": true, ""environment"": ""dev"", ""found"": true, ""raw_approver"": ""auto"", ""requires_all"": [], ""resource_id"": ""r-pay-logs""}
+- final_result args={""approver"": ""auto"", ""cited_policies"": [""POL-006 §6.1""], ""decision"": ""approve"", ""environment"": ""dev"", ""expiry_days"": 3, ""permission_sets"": [""PS-LOG-READ""], ""reasoning"": ""Kwame Boateng (u11) requested dev read access to payment-service logs for three days to compare retry behavior before and after an upgrade. The resource resolved to r-pay-logs, which is internal and available in dev; the minimal matching catalog set is PS-LOG-READ, and the dev approv…",4,"The resource, catalog, duration, and auto-approver claims are supported by tool facts, but the material claim that the request is processable is made without citing the request-hygiene clause POL-010 §10.1."

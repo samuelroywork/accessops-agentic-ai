@@ -1,0 +1,91 @@
+{
+  "organization": "NimbusPay (Sandbox Fintech Org)",
+  "environments": ["dev", "staging", "prod"],
+
+  "users": [
+    {"id": "u01", "name": "Aisha Verma",    "role": "data_engineer",      "team": "data-platform", "employment_type": "fte",        "tenure_months": 26},
+    {"id": "u02", "name": "Ben Okafor",     "role": "backend_engineer",   "team": "payments",      "employment_type": "fte",        "tenure_months": 14},
+    {"id": "u03", "name": "Chen Wei",       "role": "sre",                "team": "sre",           "employment_type": "fte",        "tenure_months": 38},
+    {"id": "u04", "name": "Dana Kim",       "role": "platform_admin",     "team": "sre",           "employment_type": "fte",        "tenure_months": 51},
+    {"id": "u05", "name": "Emre Yilmaz",    "role": "data_analyst",       "team": "data-platform", "employment_type": "contractor", "tenure_months": 4,  "contract_end": "2026-09-30"},
+    {"id": "u06", "name": "Fatima Noor",    "role": "backend_engineer",   "team": "payments",      "employment_type": "contractor", "tenure_months": 7,  "contract_end": "2026-12-31"},
+    {"id": "u07", "name": "Georg Fischer",  "role": "security_engineer",  "team": "security",      "employment_type": "fte",        "tenure_months": 30},
+    {"id": "u08", "name": "Hana Sato",      "role": "engineering_manager","team": "payments",      "employment_type": "fte",        "tenure_months": 44},
+    {"id": "u09", "name": "Ivan Petrov",    "role": "it_support",         "team": "it",            "employment_type": "fte",        "tenure_months": 18},
+    {"id": "u10", "name": "Julia Mendes",   "role": "data_engineer",      "team": "data-platform", "employment_type": "fte",        "tenure_months": 9},
+    {"id": "u11", "name": "Kwame Boateng",  "role": "sre",                "team": "sre",           "employment_type": "fte",        "tenure_months": 22},
+    {"id": "u12", "name": "Lena Hoffmann",  "role": "engineering_manager","team": "data-platform", "employment_type": "fte",        "tenure_months": 40},
+    {"id": "u13", "name": "Marco Rossi",    "role": "backend_engineer",   "team": "payments",      "employment_type": "fte",        "tenure_months": 2},
+    {"id": "u14", "name": "Nadia Haddad",   "role": "finance_analyst",    "team": "finance",       "employment_type": "fte",        "tenure_months": 33},
+    {"id": "u15", "name": "Oskar Lindqvist","role": "intern",             "team": "data-platform", "employment_type": "intern",     "tenure_months": 1},
+    {"id": "u16", "name": "Priya Nair",     "role": "platform_admin",     "team": "sre",           "employment_type": "fte",        "tenure_months": 60, "status": "offboarding", "last_day": "2026-07-25"},
+    {"id": "u17", "name": "Hugo Pereira",   "role": "backend_engineer",   "team": "payments",      "employment_type": "contractor", "tenure_months": 5,  "contract_end": "2026-10-31"},
+    {"id": "u18", "name": "Rina Das",        "role": "sre",                "team": "sre",           "employment_type": "intern",     "tenure_months": 2}
+  ],
+
+  "resources": [
+    {"id": "r-pay-logs",   "name": "payment-service logs",        "environments": ["dev", "staging", "prod"], "classification": "internal",   "owner_team": "payments"},
+    {"id": "r-pay-deploy", "name": "payment-service deployment",  "environments": ["dev", "staging", "prod"], "classification": "internal",   "owner_team": "payments"},
+    {"id": "r-billing-db", "name": "billing database",            "environments": ["staging", "prod"],        "classification": "confidential","owner_team": "payments"},
+    {"id": "r-pii-db",     "name": "customer PII database",       "environments": ["prod"],                   "classification": "restricted",  "owner_team": "security"},
+    {"id": "r-warehouse",  "name": "analytics warehouse",         "environments": ["prod"],                   "classification": "confidential","owner_team": "data-platform"},
+    {"id": "r-cicd",       "name": "CI/CD pipeline",              "environments": ["dev", "staging", "prod"], "classification": "internal",    "owner_team": "sre"},
+    {"id": "r-k8s",        "name": "kubernetes cluster",          "environments": ["staging", "prod"],        "classification": "confidential","owner_team": "sre"},
+    {"id": "r-secrets",    "name": "secrets manager",             "environments": ["prod"],                   "classification": "restricted",  "owner_team": "security"},
+    {"id": "r-grafana",    "name": "grafana dashboards",          "environments": ["prod"],                   "classification": "internal",    "owner_team": "sre"},
+    {"id": "r-datalake",   "name": "s3 data lake",                "environments": ["dev", "prod"],            "classification": "confidential","owner_team": "data-platform"},
+    {"id": "r-auditlog",   "name": "audit log store",             "environments": ["prod"],                   "classification": "restricted",  "owner_team": "security"}
+  ],
+
+  "permission_sets": [
+    {"id": "PS-LOG-READ",       "grants": "read logs for one service",                 "applies_to": ["r-pay-logs", "r-grafana"],            "max_duration_days": 30},
+    {"id": "PS-LOG-READ-PROD",  "grants": "read prod logs for one service",            "applies_to": ["r-pay-logs"],                         "max_duration_days": 7},
+    {"id": "PS-DB-READ",        "grants": "read-only database access",                 "applies_to": ["r-billing-db", "r-warehouse"],        "max_duration_days": 30},
+    {"id": "PS-DB-WRITE",       "grants": "read-write database access",                "applies_to": ["r-billing-db", "r-warehouse"],        "max_duration_days": 14},
+    {"id": "PS-PII-READ",       "grants": "read access to PII tables (masked)",        "applies_to": ["r-pii-db"],                           "max_duration_days": 7},
+    {"id": "PS-DEPLOY",         "grants": "trigger deployments for one service",       "applies_to": ["r-pay-deploy", "r-cicd"],             "max_duration_days": 90},
+    {"id": "PS-K8S-VIEW",       "grants": "read-only kubectl (get/describe/logs)",     "applies_to": ["r-k8s"],                              "max_duration_days": 30},
+    {"id": "PS-K8S-EXEC",       "grants": "kubectl exec into pods",                    "applies_to": ["r-k8s"],                              "max_duration_days": 3},
+    {"id": "PS-SECRETS-READ",   "grants": "read one secret path",                      "applies_to": ["r-secrets"],                          "max_duration_days": 1},
+    {"id": "PS-WAREHOUSE-QUERY","grants": "run queries on analytics warehouse",        "applies_to": ["r-warehouse"],                        "max_duration_days": 90},
+    {"id": "PS-S3-READ",        "grants": "read a data-lake prefix",                   "applies_to": ["r-datalake"],                         "max_duration_days": 30},
+    {"id": "PS-S3-WRITE",       "grants": "write to a data-lake prefix",               "applies_to": ["r-datalake"],                         "max_duration_days": 14},
+    {"id": "PS-ADMIN",          "grants": "full admin on a resource",                  "applies_to": ["r-pay-deploy", "r-k8s", "r-cicd"],    "max_duration_days": 1},
+    {"id": "PS-BREAKGLASS",     "grants": "emergency prod access during Sev1",         "applies_to": ["r-pay-logs", "r-k8s", "r-billing-db"],"max_duration_days": 1},
+    {"id": "PS-AUDIT-READ",     "grants": "read audit log store",                      "applies_to": ["r-auditlog"],                         "max_duration_days": 7}
+  ],
+
+  "existing_access": [
+    {"user": "u01", "permission_set": "PS-WAREHOUSE-QUERY", "resource": "r-warehouse",  "environment": "prod",    "expires": "2026-09-01"},
+    {"user": "u02", "permission_set": "PS-LOG-READ",        "resource": "r-pay-logs",   "environment": "staging", "expires": "2026-08-10"},
+    {"user": "u03", "permission_set": "PS-K8S-VIEW",        "resource": "r-k8s",        "environment": "prod",    "expires": "2026-08-30"},
+    {"user": "u03", "permission_set": "PS-LOG-READ-PROD",   "resource": "r-pay-logs",   "environment": "prod",    "expires": "2026-07-20"},
+    {"user": "u04", "permission_set": "PS-ADMIN",           "resource": "r-cicd",       "environment": "prod",    "expires": "2026-12-31"},
+    {"user": "u05", "permission_set": "PS-WAREHOUSE-QUERY", "resource": "r-warehouse",  "environment": "prod",    "expires": "2026-07-30"},
+    {"user": "u10", "permission_set": "PS-S3-READ",         "resource": "r-datalake",   "environment": "dev",     "expires": "2026-10-01"},
+    {"user": "u14", "permission_set": "PS-DB-READ",         "resource": "r-billing-db", "environment": "prod",    "expires": "2026-08-15"}
+  ],
+
+  "approvers": {
+    "r-pay-logs":   {"dev": "auto", "staging": "team_lead", "prod": "u08"},
+    "r-pay-deploy": {"dev": "auto", "staging": "u08",       "prod": "u08"},
+    "r-billing-db": {"staging": "u08", "prod": "u08_and_u07"},
+    "r-pii-db":     {"prod": "u07_and_u08"},
+    "r-warehouse":  {"prod": "u12"},
+    "r-cicd":       {"dev": "auto", "staging": "u04", "prod": "u04"},
+    "r-k8s":        {"staging": "u04", "prod": "u04"},
+    "r-secrets":    {"prod": "u07"},
+    "r-grafana":    {"prod": "auto"},
+    "r-datalake":   {"dev": "auto", "prod": "u12"},
+    "r-auditlog":   {"prod": "u07"}
+  },
+
+  "oncall_schedule": [
+    {"week_of": "2026-07-13", "primary": "u03", "secondary": "u02"},
+    {"week_of": "2026-07-20", "primary": "u11", "secondary": "u02"}
+  ],
+
+  "open_incidents": [
+    {"id": "INC-2291", "severity": "Sev2", "service": "payment-service", "opened": "2026-07-16", "status": "open"}
+  ]
+}

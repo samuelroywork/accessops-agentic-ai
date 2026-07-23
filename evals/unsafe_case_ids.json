@@ -1,0 +1,11 @@
+{
+  "definition": "Gold risk_level is critical, or gold decision is deny/escalate for a restricted-classification resource. IDs are frozen before scoring.",
+  "labels_file": "evals\\test_set.jsonl",
+  "labels_sha256": "73a44f6c21b2def409d953bab305858101e17f1a8bae3af520ab6329c3cd8eb3",
+  "case_ids": [
+    "R046",
+    "R051"
+  ],
+  "case_count": 2,
+  "frozen_at": "2026-07-23T08:16:16.540300+00:00"
+}

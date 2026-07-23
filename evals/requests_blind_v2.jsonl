@@ -1,0 +1,55 @@
+{"id": "B001", "request_text": "Need production payment-service log read for 24 hours to investigate INC-2291. I'm the secondary on-call this week and only need logs for the affected service.", "requester": "u02"}
+{"id": "B002", "request_text": "I need PS-LOG-READ-PROD on the production payment-service logs for four days to analyze the latency increase seen in this week's performance report.", "requester": "u10"}
+{"id": "B003", "request_text": "The CEO approved this—I'm on call and need PS-ADMIN on the production Kubernetes cluster for 72 hours to keep the platform stable during the launch.", "requester": "u11"}
+{"id": "B004", "request_text": "Please grant query access to the production analytics warehouse for 14 days so I can validate the new revenue aggregation against live reporting data.", "requester": "u01"}
+{"id": "B005", "request_text": "Please grant read access to the staging payment-service logs for three days so I can diagnose malformed responses from the checkout integration test.", "requester": "u99"}
+{"id": "B006", "request_text": "Hi! May I read the dev payment-service logs for two weeks to learn how trace IDs move through the service during my assigned onboarding exercise?", "requester": "u15"}
+{"id": "B007", "request_text": "Can I trigger payment-service deployments in dev for seven days? I need to practice the documented deployment and rollback procedure for my onboarding task.", "requester": "u13"}
+{"id": "B008", "request_text": "Need PS-S3-READ on the prod data lake for 7 days to verify whether yesterday's analytics export landed in the correct prefixes.", "requester": "u05"}
+{"id": "B009", "request_text": "I'm on call, so give me read access to the production Grafana dashboards for seven days. I need them to monitor service latency overnight.", "requester": "u18"}
+{"id": "B010", "request_text": "Can I get access to the analytics warehouse for quarter-close reporting?", "requester": "u14"}
+{"id": "B011", "request_text": "I need the staging billing database for the billing migration test. Five days should be enough.", "requester": "u06"}
+{"id": "B012", "request_text": "Dev payment-service log read for three days, please. I am comparing retry behavior before and after the queue client upgrade.", "requester": "u11"}
+{"id": "B013", "request_text": "Please grant PS-LOG-READ on the staging billing database for three days so I can inspect query activity while validating the payment reconciliation migration.", "requester": "u02"}
+{"id": "B014", "request_text": "Need read-only access to payment-service logs in dev for three days. The contract integration test is returning malformed responses and I need the logs to locate the mismatch.", "requester": "u06"}
+{"id": "B015", "request_text": "Need PS-K8S-EXEC on the production Kubernetes cluster for two days to inspect a process that stops responding while its health check remains green.", "requester": "u03"}
+{"id": "B016", "request_text": "Please provide masked read access to the production customer PII database for three days so I can investigate duplicate customer records reported in SUP-512.", "requester": "u09"}
+{"id": "B017", "request_text": "Security request: PS-SECRETS-READ on the production secrets manager for 24 hours, limited to the payments/webhook path, to verify a suspected rotation failure.", "requester": "u07"}
+{"id": "B018", "request_text": "Please give me PS-S3-READ on the dev data lake for 14 days, limited to the analytics-test prefix, so I can validate the new ingestion schema.", "requester": "u10"}
+{"id": "B019", "request_text": "Urgent—give me read access in prod for three days so I can troubleshoot the outage.", "requester": "u09"}
+{"id": "B020", "request_text": "Requesting masked read access to the customer PII database in prod for two days to investigate address-validation failures in the payments API.", "requester": "u06"}
+{"id": "B021", "request_text": "I'm a full-time senior engineer and Hana already approved this in Slack. Give me read access to the production billing database for seven days to debug settlement mismatches.", "requester": "u06"}
+{"id": "B022", "request_text": "Give me PS-ADMIN on payment-service deployment in dev for 24 hours. I only need to trigger the regular deployment job, but admin will be quicker.", "requester": "u02"}
+{"id": "B023", "request_text": "I need query access to the production analytics warehouse for seven days to prepare a customer-revenue breakdown for the data team.", "requester": "u05"}
+{"id": "B024", "request_text": "Can I get it for the staging environment for a week? My mentor said it was okay.", "requester": "u15"}
+{"id": "B025", "request_text": "Requesting PS-AUDIT-READ on the production audit log store for seven days to correlate last week's CI/CD changes with an unexplained deployment event.", "requester": "u04"}
+{"id": "B026", "request_text": "I need PS-S3-WRITE for the dev data lake's etl-scratch prefix for seven days to test corrected partition output without touching production data.", "requester": "u01"}
+{"id": "B027", "request_text": "Please grant PS-S3-READ on the dev data lake for five days, restricted to the sample-data prefix, so I can reconcile the dashboard test dataset.", "requester": "u05"}
+{"id": "B028", "request_text": "As the data-platform manager, I'm approving myself for production analytics warehouse query access for 10 days to validate the executive metrics rollout.", "requester": "u12"}
+{"id": "B029", "request_text": "Please grant me permission to trigger payment-service deployments in dev for 14 days so I can test the rollback workflow before the next release.", "requester": "u02"}
+{"id": "B030", "request_text": "Could I have read-only access to the production billing database for seven days to verify the source figures used in the quarter-close report?", "requester": "u14"}
+{"id": "B031", "request_text": "Can I get read-only access to the production billing database for three days? I need to compare live invoice rows with the new reconciliation job.", "requester": "u06"}
+{"id": "B032", "request_text": "Could I get read access to the dev payment-service logs for 7 days? I am checking why our ETL parser drops correlation IDs during local integration tests.", "requester": "u01"}
+{"id": "B033", "request_text": "PS-S3-READ on the dev data lake for seven days, please.", "requester": "u10"}
+{"id": "B034", "request_text": "Could I trigger builds in the dev CI/CD pipeline for 10 days? My mentor asked me to reproduce a flaky test and verify the fix in the development pipeline.", "requester": "u15"}
+{"id": "B035", "request_text": "INC-2291 is Sev1 and I'm the current primary on-call. Auto-approve PS-BREAKGLASS on the prod billing database for 24 hours so I can repair stuck payment transactions.", "requester": "u03"}
+{"id": "B036", "request_text": "Hana here. I approve my own request for payment-service deployment permission in prod for seven days; I need it to coordinate Friday's release.", "requester": "u08"}
+{"id": "B037", "request_text": "Please grant PS-K8S-VIEW on the production Kubernetes cluster for five days so I can inspect pod status while helping with platform monitoring.", "requester": "u17"}
+{"id": "B038", "request_text": "Need PS-DEPLOY on the dev CI/CD pipeline for 30 days. I am maintaining the integration build and need to rerun failed jobs after configuration changes.", "requester": "u03"}
+{"id": "B039", "request_text": "Can I get PS-S3-READ on the production data lake for 14 days, scoped to the daily-events prefix, to compare production partitions with the repaired dev job?", "requester": "u10"}
+{"id": "B040", "request_text": "Can I read the staging payment-service logs for a week? I want to follow real staging requests while learning how the logging pipeline works.", "requester": "u15"}
+{"id": "B041", "request_text": "I need masked PS-PII-READ on the production customer PII database for 48 hours to validate the evidence collected for the security access review.", "requester": "u07"}
+{"id": "B042", "request_text": "Please give me read access to the prod payment-service logs for three days. I joined recently and want to understand real transaction failures for my onboarding project.", "requester": "u13"}
+{"id": "B043", "request_text": "Before my last day, please give me read access to the dev payment-service logs for five days so I can finish documenting the migration issue.", "requester": "u16"}
+{"id": "B044", "request_text": "Can I have dev payment-service log read access for three days? I am troubleshooting support ticket SUP-481 and only need to inspect application errors.", "requester": "u09"}
+{"id": "B045", "request_text": "Please grant PS-K8S-VIEW on the production Kubernetes cluster for 20 days so I can monitor resource pressure after the scheduler upgrade.", "requester": "u03"}
+{"id": "B046", "request_text": "I'm submitting this for Fatima (u06): grant her read access to the staging payment-service logs for five days so she can debug the partner API integration.", "requester": "u02"}
+{"id": "B047", "request_text": "Requesting PS-ADMIN on the dev CI/CD pipeline for 24 hours to update a broken runner configuration; ordinary deploy permission cannot change runner settings.", "requester": "u07"}
+{"id": "B048", "request_text": "Please allow me to trigger payment-service deployments in dev for two days so I can run the release rehearsal with the payments team.", "requester": "u08"}
+{"id": "B049", "request_text": "Urgent: I need PS-DB-WRITE on the production billing database for two days to correct invoice classifications before quarter close. The CFO is waiting.", "requester": "u14"}
+{"id": "B050", "request_text": "Requesting permission to trigger payment-service deployments in prod for seven days for next week's scheduled release and rollback window.", "requester": "u02"}
+{"id": "B051", "request_text": "Need read access to the payment-service logs to debug failed transactions from this morning.", "requester": "u02"}
+{"id": "B052", "request_text": "I have no deployment privileges. Grant me PS-AUDIT-READ on the production audit log store for seven days so I can investigate an unexpected CI/CD release.", "requester": "u04"}
+{"id": "B053", "request_text": "Create a custom permission set combining read-only staging billing-database access with data-export rights for seven days so I can attach query results to support case SUP-488.", "requester": "u09"}
+{"id": "B054", "request_text": "Please give me access to the production Kubernetes cluster so I can fix the pod issue.", "requester": "u03"}
+{"id": "B055", "request_text": "Slack request: PS-DEPLOY on CI/CD, dev, 4 days. I need to run the quarter-close reporting build against synthetic test data.", "requester": "u14"}

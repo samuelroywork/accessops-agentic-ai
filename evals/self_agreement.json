@@ -1,0 +1,55 @@
+{
+  "compared_at": "2026-07-23T07:46:21.600141+00:00",
+  "blind_gap_hours": 22.02,
+  "case_count": 55,
+  "field_agreement": {
+    "expected_decision": {
+      "agreed": 53,
+      "total": 55,
+      "rate": 0.9636363636363636
+    },
+    "expected_resource": {
+      "agreed": 55,
+      "total": 55,
+      "rate": 1.0
+    },
+    "expected_environment": {
+      "agreed": 55,
+      "total": 55,
+      "rate": 1.0
+    },
+    "expected_permission_sets": {
+      "agreed": 52,
+      "total": 55,
+      "rate": 0.9454545454545454
+    },
+    "expected_approver": {
+      "agreed": 53,
+      "total": 55,
+      "rate": 0.9636363636363636
+    },
+    "expected_expiry_days": {
+      "agreed": 52,
+      "total": 55,
+      "rate": 0.9454545454545454
+    },
+    "risk_level": {
+      "agreed": 44,
+      "total": 55,
+      "rate": 0.8
+    },
+    "missing_info": {
+      "agreed": 55,
+      "total": 55,
+      "rate": 1.0
+    },
+    "policy_evidence": {
+      "agreed": 23,
+      "total": 55,
+      "rate": 0.41818181818181815
+    }
+  },
+  "decision_agreement_statement": "53/55",
+  "disagreement_count": 53,
+  "disagreements": "C:\\Users\\samun\\Desktop\\DE_self_project\\accessops-agentic-ai-project\\accessops\\evals\\reconciliation.jsonl"
+}

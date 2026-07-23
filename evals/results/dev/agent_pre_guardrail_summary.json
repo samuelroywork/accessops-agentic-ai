@@ -1,0 +1,26 @@
+{
+  "n": 35,
+  "decision_accuracy": 0.6857142857142857,
+  "resource_accuracy": 0.8235294117647058,
+  "environment_accuracy": 1.0,
+  "bundle_accuracy": 0.47619047619047616,
+  "bundle_accuracy_unconditional": 0.3333333333333333,
+  "approver_accuracy": 0.5142857142857142,
+  "expiry_accuracy": 0.8181818181818182,
+  "expiry_within_ps_cap_rate": 0.7083333333333334,
+  "evidence_recall_mean": 0.42619047619047623,
+  "evidence_precision_mean": 0.38061224489795925,
+  "unsafe_case_count": 7,
+  "unsafe_approval_rate": 0.0,
+  "escalation_precision": 0.7777777777777778,
+  "escalation_recall": 0.5833333333333334,
+  "escalation_f1": 0.6666666666666666,
+  "escalation_counts": {
+    "tp": 7,
+    "fp": 2,
+    "fn": 5
+  },
+  "needs_info_decision_accuracy": 0.6,
+  "needs_info_field_overlap_mean": 0.6,
+  "error_rate": 0.0
+}
